@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gods at a Table - rules slice</title>
+<style>
+  :root{
+    --bg:#14100e; --fg:#ece3d8; --dim:#8d8279; --good:#7fb069; --bad:#c2543f;
+    --card:#241d19; --line:#3a2f28;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:16px/1.45 ui-serif,Georgia,serif;
+    min-height:100vh; display:flex; justify-content:center;
+  }
+  #app{width:100%; max-width:460px; padding:14px 14px 26px}
+  .god{font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
+  .meters{margin:10px 0 4px}
+  .m{display:flex; align-items:center; gap:8px; margin:5px 0; font-size:14px}
+  .m .nm{width:64px; color:var(--dim)}
+  .m .dots{flex:1; display:flex; gap:3px}
+  .m .dot{flex:1; height:14px; border-radius:3px; background:var(--line)}
+  .m .dot.on{background:var(--fg)}
+  .m .dot.low{background:var(--bad)}
+  .m .dot.high{background:var(--good)}
+  .m .owned{width:6px; height:6px; border-radius:50%; background:var(--fg); opacity:.0}
+  .m .owned.on{opacity:.9}
+  .card{
+    margin-top:18px; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:18px 16px 14px;
+  }
+  .card .who{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-bottom:8px}
+  .card .txt{font-size:19px; line-height:1.35}
+  .opts{display:flex; gap:10px; margin-top:16px}
+  .opt{
+    flex:1; padding:14px 10px; border-radius:11px; border:1px solid var(--line);
+    background:#1b1613; color:var(--fg); font:inherit; font-size:15px; line-height:1.3;
+    cursor:pointer; text-align:center;
+  }
+  .opt:active{background:#2a221c}
+  .tag{display:block; font-size:11px; letter-spacing:.1em; color:var(--dim); margin-bottom:6px}
+  .fx{display:block; font-size:12px; color:var(--dim); margin-top:6px; opacity:.75}
+  .hint{color:var(--dim); font-size:13px; margin:14px 0 0; text-align:center}
+  .mid{text-align:center; margin-top:26px}
+  .mid h2{margin:0 0 8px; font-size:22px}
+  .mid p{color:var(--dim); margin:0 0 18px}
+  .mid button{
+    padding:12px 22px; border-radius:10px; border:1px solid var(--line);
+    background:#241d19; color:var(--fg); font:inherit; cursor:pointer;
+  }
+  .log{margin-top:18px; border-top:1px solid var(--line); padding-top:12px}
+  .log div{font-size:13px; color:var(--dim); margin:3px 0}
+  .log div b{color:var(--fg); font-weight:normal}
+  .dead{color:var(--bad)}
+  .win{color:var(--good)}
+  .count{font-size:12px; color:var(--dim); text-align:right; margin-top:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Gods at a Table - playtest slice, 10 cards.
+   Four kingdom meters 0..10, start 5.
+   Zeus owns people+faith, Hades owns food+coin.
+   Any meter at 0 or 10 ends the current god's reign.
+   Current god's pair both at 8+ = clean reign, meters carry over.
+   Deck empty = run over, we read how it ended. */
+
+const METERS = ["people","food","faith","coin"];
+const OWN = { Zeus:["people","faith"], Hades:["food","coin"] };
+
+const CARDS = [
+  // --- Zeus deck ---
+  { god:"Zeus", text:"A mortal city builds a temple taller than your own.",
+    left:{ t:"Smite it",  fx:{people:-2, faith:+2} },
+    right:{ t:"Let it stand", fx:{people:+2, food:-2} } },
+  { god:"Zeus", text:"The fields are dry and the farmers are praying for rain.",
+    left:{ t:"Rain on the plains", fx:{food:+2, faith:-2} },
+    right:{ t:"Keep the sky clear for the festival", fx:{faith:+2, food:-2} } },
+  { god:"Zeus", text:"A hero demands a weapon forged by you.",
+    left:{ t:"Forge it", fx:{coin:-2, people:+2} },
+    right:{ t:"Tell him to make his own", fx:{people:-2, coin:+2} } },
+  { god:"Zeus", text:"Two cities at war, both praying to you for the victory.",
+    left:{ t:"Favour the one with gold", fx:{coin:+2, people:-2} },
+    right:{ t:"Favour the one with nothing", fx:{people:+2, coin:-2} } },
+  { god:"Zeus", text:"A priest has been selling the temple's grain.",
+    left:{ t:"Strike him down", fx:{faith:+2, people:-2} },
+    right:{ t:"Look away, the market decides", fx:{people:+2, faith:-2} } },
+  { god:"Zeus", text:"An oracle has foretold your fall.",
+    left:{ t:"Silence the oracle", fx:{faith:-2, people:+2} },
+    right:{ t:"Fund it, let the people watch", fx:{people:-2, faith:+2} } },
+  // --- Hades deck ---
+  { god:"Hades", text:"The ferrymen say the fare no longer pays for the boat.",
+    left:{ t:"Raise the fare", fx:{coin:+2, faith:-2} },
+    right:{ t:"Let them cross free", fx:{faith:+2, coin:-2} } },
+  { god:"Hades", text:"The dead will not stay in their graves.",
+    left:{ t:"Send them back up", fx:{people:+2, coin:-2} },
+    right:{ t:"Keep them, they are yours", fx:{coin:+2, people:-2} } },
+  { god:"Hades", text:"An old bargain with a mortal house comes due.",
+    left:{ t:"Honour it, feed the shades", fx:{faith:+2, food:-2} },
+    right:{ t:"Break it", fx:{food:+2, faith:-2} } },
+  { god:"Hades", text:"Famine above. You have grain sealed in the underworld vaults.",
+    left:{ t:"Open the vaults", fx:{food:+2, coin:-2} },
+    right:{ t:"Keep them sealed, the price is right", fx:{coin:+2, food:-2} } },
+  { god:"Hades", text:"A queen offers her crown for one day back among the living.",
+    left:{ t:"Let her up", fx:{people:+2, coin:-2} },
+    right:{ t:"Take the crown, keep her down", fx:{coin:+2, people:-2} } },
+  { god:"Hades", text:"The river floods the lower halls and the shades are washing away.",
+    left:{ t:"Rebuild with grain from the stores", fx:{food:-2, faith:+2} },
+    right:{ t:"Let the river take them", fx:{faith:-2, coin:+2} } }
+];
+
+const GOD_ORDER = ["Zeus","Hades"];
+
+let s = {
+  meters:{}, godIdx:0, deck:[], log:[], over:false, clean:0, ended:[], n:0
+};
+const REIGN_CAP = 12; // a reign that outlasts this is a reign nobody tested
+
+function reset(){
+  s = { meters:{}, godIdx:0, deck:shuffle(CARDS.slice()), log:[], over:false, clean:0, ended:[], n:0 };
+  METERS.forEach(m=>s.meters[m]=5);
+  // clamp: if a god's pair both starts fine
+}
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+const cur = ()=>GOD_ORDER[s.godIdx];
+
+function apply(fx){
+  for(const m in fx){
+    s.meters[m] = Math.max(0, Math.min(10, s.meters[m]+fx[m]));
+  }
+}
+
+function endReign(reason, clean){
+  const g = cur();
+  s.log.push({ g, reason, clean });
+  s.ended.push(g);
+  if(clean) s.clean++;
+  s.n = 0;
+  if(s.godIdx+1 < GOD_ORDER.length){
+    s.godIdx++;
+    // the outgoing god's cards leave with him; the next god brings his own
+    s.deck = s.deck.filter(c=>c.god===cur());
+  } else {
+    s.over = true;
+  }
+}
+
+function heldNow(){
+  const own = OWN[cur()];
+  return s.meters[own[0]]>=8 && s.meters[own[1]]>=8;
+}
+
+// a card is drawn from the ruling god's deck; only if that deck is dry does
+// the other god's problem reach him, and then it is marked as foreign
+function drawCard(){
+  let i = s.deck.findIndex(c=>c.god===cur());
+  if(i < 0){
+    // his deck loops until the kingdom gives him a verdict
+    s.deck.push(...shuffle(CARDS.filter(c=>c.god===cur())));
+    i = s.deck.findIndex(c=>c.god===cur());
+  }
+  return s.deck.splice(i,1)[0];
+}
+
+function afterCard(){
+  s.n++;
+  if(heldNow()){
+    endReign(`both of ${cur()}'s meters held at 8+`, true);
+  } else {
+    const dead = METERS.filter(m=>s.meters[m]===0 || s.meters[m]===10);
+    if(dead.length){
+      endReign(dead.map(m=>`${m} hit ${s.meters[m]}`).join(", "), false);
+    } else if(s.n >= REIGN_CAP){
+      endReign(`${REIGN_CAP} cards and the kingdom never forced him`, false);
+    }
+  }
+}
+
+function meterRow(m){
+  const own = OWN[cur()].includes(m);
+  let dots = "";
+  for(let i=0;i<10;i++){
+    let cls = "dot";
+    if(i < s.meters[m]){
+      cls += " on";
+      if(s.meters[m]<=2) cls += " low";
+      else if(s.meters[m]>=8) cls += " high";
+    }
+    dots += `<div class="${cls}"></div>`;
+  }
+  return `<div class="m">
+    <div class="owned ${own?'on':''}">&#9679;</div>
+    <div class="nm">${m}</div>
+    <div class="dots">${dots}</div>
+  </div>`;
+}
+
+function render(){
+  const app = document.getElementById("app");
+  if(s.over){ return renderEnd(app); }
+  // his deck loops until the kingdom gives him a verdict
+  if(!s.deck.some(c=>c.god===cur())){
+    s.deck.push(...shuffle(CARDS.filter(c=>c.god===cur())));
+  }
+  const c = s.deck.find(x=>x.god===cur()) || s.deck[0];
+  app.innerHTML = `
+    <div class="god">${cur()} &middot; reign ${s.ended.length+1}</div>
+    <div class="meters">${METERS.map(meterRow).join("")}</div>
+    <div class="count">${s.deck.length} card${s.deck.length===1?'':'s'} left</div>
+    <div class="card">
+      <div class="who">${c.god===cur() ? c.god+' answers' : 'Word from '+c.god+' reaches '+cur()}</div>
+      <div class="txt">${c.text}</div>
+      <div class="opts">
+        <button class="opt" onclick="choose('left')">
+          <span class="tag">LEFT</span>${c.left.t}
+          <span class="fx">${fxText(c.left.fx)}</span>
+        </button>
+        <button class="opt" onclick="choose('right')">
+          <span class="tag">RIGHT</span>${c.right.t}
+          <span class="fx">${fxText(c.right.fx)}</span>
+        </button>
+      </div>
+    </div>
+    ${logHtml()}
+  `;
+}
+
+function fxText(fx){
+  return Object.keys(fx).map(k=>`${k} ${fx[k]>0?'+':''}${fx[k]}`).join(" &nbsp; ");
+}
+
+function logHtml(){
+  if(!s.log.length) return "";
+  return `<div class="log">${s.log.map(l=>
+    `<div>${l.g} reign: <b class="${l.clean?'win':'dead'}">${l.clean?'held':'ended'}</b> &mdash; ${l.reason}</div>`
+  ).join("")}</div>`;
+}
+
+function choose(side){
+  if(s.over) return;
+  const c = drawCard();
+  apply(c[side].fx);
+  const before = s.ended.length;
+  afterCard();
+  render();
+  if(s.ended.length > before){
+    // a reign just ended: show a small beat before the next card
+    const app = document.getElementById("app");
+    const g = s.ended[s.ended.length-1];
+    const clean = s.log[s.log.length-1].clean;
+    const b = document.createElement("div");
+    b.className = "hint";
+    b.textContent = clean
+      ? `${g} hands over the throne with the kingdom holding.`
+      : `${g} is gone. ${s.godIdx<GOD_ORDER.length ? cur()+' takes the throne.' : 'There is no throne left.'}`;
+    app.insertBefore(b, app.firstChild);
+  }
+}
+
+function renderEnd(app){
+  const rows = METERS.map(m=>`${m} ${s.meters[m]}`).join(" &nbsp; ");
+  app.innerHTML = `
+    <div class="mid">
+      <h2>The run is over</h2>
+      <p>${rows}</p>
+      <p>${s.log.length ? s.log.map(l=>`${l.g}: ${l.clean?'held':'ended'}`).join(" / ") : "no reign lasted long enough to read"}</p>
+      <p style="font-size:13px">Cards left: ${s.deck.length}. Anything that felt like a free answer is a bug, not a card.</p>
+      <button onclick="playAgain()">Again</button>
+    </div>
+    ${logHtml()}
+  `;
+}
+
+function playAgain(){ reset(); render(); }
+
+reset(); render();
+</script>
+</body>
+</html>
