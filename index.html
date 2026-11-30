@@ -231,7 +231,7 @@ function render(){
     <div class="god">${cur()} &middot; level ${GOD_ORDER.indexOf(cur())+1} of ${GOD_ORDER.length} &middot; reign ${s.ended.length+1}</div>
     <div class="rule">You rule until a meter empties or fills. Hold both of your marked meters at 8 to hand over a clean reign.</div>
     <div class="meters">${METERS.map(meterRow).join("")}</div>
-    <div class="count">card ${s.n+1} of ${REIGN_CAP} this reign &middot; ${deckSize(cur())} scenes</div>
+    <div class="count">card ${s.n+1} &middot; ${deckSize(cur())} scenes in this level</div>
     <div class="card" onpointerdown="dragStart(event)" onpointermove="dragMove(event)" onpointerup="dragEnd(event)" onpointercancel="dragEnd(event)">
       <div class="who">${c.god===cur() ? c.god+' answers' : 'Word from '+c.god+' reaches '+cur()}</div>
       <div class="txt">${c.text}</div>
