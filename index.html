@@ -41,7 +41,6 @@
   }
   .opt:active{background:#2a221c}
   .tag{display:block; font-size:11px; letter-spacing:.1em; color:var(--dim); margin-bottom:6px}
-  .fx{display:block; font-size:12px; color:var(--dim); margin-top:6px; opacity:.75}
   .hint{color:var(--dim); font-size:13px; margin:14px 0 0; text-align:center}
   .mid{text-align:center; margin-top:26px}
   .mid h2{margin:0 0 8px; font-size:22px}
@@ -56,13 +55,18 @@
   .dead{color:var(--bad)}
   .win{color:var(--good)}
   .count{font-size:12px; color:var(--dim); text-align:right; margin-top:6px}
+  .rule{font-size:12.5px; color:var(--dim); margin:6px 0 0; line-height:1.4}
+  .beat{margin-top:14px; font-size:14px; color:var(--fg); opacity:.85; text-align:center; font-style:italic; min-height:1.4em}
+  .end-say{font-size:15px; color:var(--dim); margin:0 0 10px; text-align:left}
+  .end-meters{font-size:13px; color:var(--dim); margin:0 0 16px; text-align:left}
+  .end-h2{font-size:24px; margin:0 0 10px; text-align:left}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* Gods at a Table - playtest slice, 10 cards.
-   Four kingdom meters 0..10, start 5.
+/* Gods at a Table - playtest slice, 12 cards.
+   Four kingdom meters 0..10, start 6, so a +2 card lands exactly on the hold line.
    Zeus owns people+faith, Hades owns food+coin.
    Any meter at 0 or 10 ends the current god's reign.
    Current god's pair both at 8+ = clean reign, meters carry over.
@@ -120,8 +124,8 @@ let s = {
 const REIGN_CAP = 12; // a reign that outlasts this is a reign nobody tested
 
 function reset(){
-  s = { meters:{}, godIdx:0, deck:shuffle(CARDS.slice()), log:[], over:false, clean:0, ended:[], n:0 };
-  METERS.forEach(m=>s.meters[m]=5);
+  s = { meters:{}, godIdx:0, deck:shuffle(CARDS.slice()), log:[], over:false, clean:0, ended:[], n:0, beat:"" };
+  METERS.forEach(m=>s.meters[m]=6);
   // clamp: if a god's pair both starts fine
 }
 function shuffle(a){
@@ -211,28 +215,47 @@ function render(){
   const c = s.deck.find(x=>x.god===cur()) || s.deck[0];
   app.innerHTML = `
     <div class="god">${cur()} &middot; reign ${s.ended.length+1}</div>
+    <div class="rule">You rule until a meter empties or fills. Hold both of your marked meters at 8 to hand over a clean reign.</div>
     <div class="meters">${METERS.map(meterRow).join("")}</div>
-    <div class="count">${s.deck.length} card${s.deck.length===1?'':'s'} left</div>
+    <div class="count">card ${s.n+1} of ${REIGN_CAP} this reign</div>
     <div class="card">
       <div class="who">${c.god===cur() ? c.god+' answers' : 'Word from '+c.god+' reaches '+cur()}</div>
       <div class="txt">${c.text}</div>
       <div class="opts">
         <button class="opt" onclick="choose('left')">
           <span class="tag">LEFT</span>${c.left.t}
-          <span class="fx">${fxText(c.left.fx)}</span>
         </button>
         <button class="opt" onclick="choose('right')">
           <span class="tag">RIGHT</span>${c.right.t}
-          <span class="fx">${fxText(c.right.fx)}</span>
         </button>
       </div>
     </div>
+    <div class="beat">${s.beat||""}</div>
     ${logHtml()}
   `;
 }
 
-function fxText(fx){
-  return Object.keys(fx).map(k=>`${k} ${fx[k]>0?'+':''}${fx[k]}`).join(" &nbsp; ");
+/* The world answers, it does not show arithmetic. One line, chosen from the
+   biggest move the choice actually made (clamped), never the numbers. */
+const REACT = {
+  people:{up:"The streets fill, and the shouting sounds friendly.",
+          down:"A few doors shut early tonight."},
+  food:{up:"The granaries gain a sack or two and the bakers smile.",
+        down:"The bread gets thin before the week is out."},
+  faith:{up:"Incense burns late at the temple.",
+         down:"A prayer or two starts going somewhere else."},
+  coin:{up:"The counting house weighs the chest and nods.",
+        down:"The counting house sends a complaint."}
+};
+
+function reaction(before, after, card){
+  let best=null, mag=0;
+  for(const m in after){
+    const d = after[m]-before[m];
+    if(Math.abs(d) > mag){ mag=Math.abs(d); best=m; }
+  }
+  if(!best || mag===0) return "Nothing moves. That is its own answer.";
+  return REACT[best][after[best]>=before[best] ? "up" : "down"];
 }
 
 function logHtml(){
@@ -245,33 +268,64 @@ function logHtml(){
 function choose(side){
   if(s.over) return;
   const c = drawCard();
+  const before = Object.assign({}, s.meters);
   apply(c[side].fx);
-  const before = s.ended.length;
+  s.beat = reaction(before, s.meters, c);
+  const reignsBefore = s.ended.length;
   afterCard();
-  render();
-  if(s.ended.length > before){
-    // a reign just ended: show a small beat before the next card
-    const app = document.getElementById("app");
+  if(s.ended.length > reignsBefore){
     const g = s.ended[s.ended.length-1];
     const clean = s.log[s.log.length-1].clean;
-    const b = document.createElement("div");
-    b.className = "hint";
-    b.textContent = clean
+    s.beat = clean
       ? `${g} hands over the throne with the kingdom holding.`
       : `${g} is gone. ${s.godIdx<GOD_ORDER.length ? cur()+' takes the throne.' : 'There is no throne left.'}`;
-    app.insertBefore(b, app.firstChild);
   }
+  render();
 }
 
+const ENDINGS = {
+  people:{0:"The streets are empty. A god with nobody left in them has nothing to rule.",
+          10:"The people love you past sense and come up the hill to live beside you. You do not come down."},
+  food:{0:"The granaries are bare. Hunger does the rest of the arguing.",
+        10:"The feast never ends. Nobody works, because nobody must, and the kingdom rots sweet."},
+  faith:{0:"The incense goes out and the last priest leaves the door open behind him.",
+         10:"The temple swallows the city. Rules get made by men who say you told them."},
+  coin:{0:"The counting house closes. No gold, no army, and the borders become a rumour.",
+        10:"Too much gold. It piles up until people start measuring each other in it."}
+};
+
+function ending(){
+  const last = s.log[s.log.length-1] || null;
+  if(s.log.length===GOD_ORDER.length && s.log.every(l=>l.clean)){
+    return {
+      head:"Two clean reigns.",
+      say:"Zeus held his pair at eight. Hades held his. The table is yours for now, and the next table is someone else's."
+    };
+  }
+  if(last && !last.clean && /hit (0|10)/.test(last.reason)){
+    const m = last.reason.match(/(\w+) hit (0|10)/);
+    const first = s.log[0] && s.log[0].clean && s.log[0].g!==last.g;
+    return {
+      head:`${cap(m[1])} failed ${m[2]==='0'?'empty':'full'}.`,
+      say:(first ? `${s.log[0].g} handed over a kingdom that was still holding. ` : '') + ENDINGS[m[1]][m[2]]
+    };
+  }
+  return { head:"Twelve cards, no verdict.", say:"The kingdom learned to wait you out. Nothing broke, which is not the same as ruling." };
+}
+
+function cap(w){ return w.charAt(0).toUpperCase()+w.slice(1); }
+
 function renderEnd(app){
-  const rows = METERS.map(m=>`${m} ${s.meters[m]}`).join(" &nbsp; ");
+  const e = ending();
+  const rows = METERS.map(m=>`${m} ${s.meters[m]}`).join(" &middot; ");
+  const reignLine = s.log.map(l=>`${l.g} ${l.clean?'held':'fell'}`).join(" / ");
   app.innerHTML = `
-    <div class="mid">
-      <h2>The run is over</h2>
-      <p>${rows}</p>
-      <p>${s.log.length ? s.log.map(l=>`${l.g}: ${l.clean?'held':'ended'}`).join(" / ") : "no reign lasted long enough to read"}</p>
-      <p style="font-size:13px">Cards left: ${s.deck.length}. Anything that felt like a free answer is a bug, not a card.</p>
-      <button onclick="playAgain()">Again</button>
+    <div class="mid" style="text-align:left">
+      <div class="god">the run ends</div>
+      <h2 class="end-h2">${e.head}</h2>
+      <p class="end-say">${e.say}</p>
+      <p class="end-meters">Left standing: ${rows}<br>${reignLine}</p>
+      <button onclick="playAgain()">Deal again</button>
     </div>
     ${logHtml()}
   `;
