@@ -30,7 +30,9 @@
   .card{
     margin-top:18px; background:var(--card); border:1px solid var(--line);
     border-radius:14px; padding:18px 16px 14px;
+    touch-action:pan-y; user-select:none; -webkit-user-select:none;
   }
+  .card.dragging{cursor:grabbing}
   .card .who{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-bottom:8px}
   .card .txt{font-size:19px; line-height:1.35}
   .opts{display:flex; gap:10px; margin-top:16px}
@@ -218,7 +220,7 @@ function render(){
     <div class="rule">You rule until a meter empties or fills. Hold both of your marked meters at 8 to hand over a clean reign.</div>
     <div class="meters">${METERS.map(meterRow).join("")}</div>
     <div class="count">card ${s.n+1} of ${REIGN_CAP} this reign</div>
-    <div class="card">
+    <div class="card" onpointerdown="dragStart(event)" onpointermove="dragMove(event)" onpointerup="dragEnd(event)" onpointercancel="dragEnd(event)">
       <div class="who">${c.god===cur() ? c.god+' answers' : 'Word from '+c.god+' reaches '+cur()}</div>
       <div class="txt">${c.text}</div>
       <div class="opts">
@@ -230,6 +232,7 @@ function render(){
         </button>
       </div>
     </div>
+    <div class="hint">drag the card, or tap a side</div>
     <div class="beat">${s.beat||""}</div>
     ${logHtml()}
   `;
@@ -263,6 +266,38 @@ function logHtml(){
   return `<div class="log">${s.log.map(l=>
     `<div>${l.g} reign: <b class="${l.clean?'win':'dead'}">${l.clean?'held':'ended'}</b> &mdash; ${l.reason}</div>`
   ).join("")}</div>`;
+}
+
+/* Reigns feel: drag the card either way. Tap still works, because a phone in
+   the hand is not always a phone that swipes for you. */
+let drag = null;
+const DRAG_X = 70;
+
+function dragStart(e){
+  if(s.over) return;
+  const el = e.currentTarget;
+  drag = { el, x0:e.clientX, y0:e.clientY, dx:0, id:e.pointerId };
+  try{ el.setPointerCapture(e.pointerId); }catch(_){}
+  el.style.transition = "none";
+  el.classList.add("dragging");
+}
+
+function dragMove(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  drag.dx = e.clientX - drag.x0;
+  const dy = e.clientY - drag.y0;
+  if(Math.abs(drag.dx) > Math.abs(dy) && e.cancelable) e.preventDefault();
+  drag.el.style.transform = `translateX(${drag.dx}px) rotate(${drag.dx/40}deg)`;
+}
+
+function dragEnd(e){
+  if(!drag) return;
+  const dx = drag.dx, el = drag.el;
+  drag = null;
+  el.classList.remove("dragging");
+  el.style.transition = "transform .16s";
+  el.style.transform = "";
+  if(Math.abs(dx) >= DRAG_X) choose(dx > 0 ? "right" : "left");
 }
 
 function choose(side){
