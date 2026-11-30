@@ -35,10 +35,13 @@
   .card.dragging{cursor:grabbing}
   .card .who{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-bottom:8px}
   .card .txt{font-size:19px; line-height:1.35}
-  .swipe{margin:12px 2px 0; font-size:13.5px; color:var(--dim); line-height:1.55}
-  .swipe div{cursor:pointer}
-  .swipe div:last-child{text-align:right}
-  .swipe b{color:var(--fg); font-weight:normal}
+  /* Two spaces under the card, one per hand. No box drawn: the gap is the divider. */
+  .swipe{display:flex; gap:16px; margin:12px 0 0; align-items:flex-start}
+  .swipe .pick{flex:1 1 0; min-width:0; cursor:pointer; padding:4px 2px 8px}
+  .swipe .pick.end{text-align:right}
+  .swipe .act{display:block; font-size:15px; letter-spacing:.1em; text-transform:uppercase;
+              color:var(--fg); margin-bottom:4px}
+  .swipe .say{display:block; font-size:13px; color:var(--dim); line-height:1.45}
   .mid{text-align:center; margin-top:26px}
   .mid h2{margin:0 0 8px; font-size:22px}
   .mid p{color:var(--dim); margin:0 0 18px}
@@ -234,8 +237,8 @@ function render(){
       <div class="txt">${c.text}</div>
     </div>
     <div class="swipe">
-      <div onclick="choose('left')">swipe left: <b>${c.left.t}</b></div>
-      <div onclick="choose('right')">swipe right: <b>${c.right.t}</b></div>
+      <div class="pick" onclick="choose('left')"><span class="act">swipe left</span><span class="say">${c.left.t}</span></div>
+      <div class="pick end" onclick="choose('right')"><span class="act">swipe right</span><span class="say">${c.right.t}</span></div>
     </div>
     <div class="beat">${s.beat||""}</div>
     ${logHtml()}
