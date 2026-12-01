@@ -9,7 +9,20 @@ const state=JSON.parse(fs.readFileSync(path.join(__dirname,"game-01.json"),"utf8
 const moves=JSON.parse(fs.readFileSync(path.join(__dirname,"moves.json"),"utf8")).slice();
 const i=process.argv.indexOf("--flip");
 const mode = i>=0 ? "flip move "+process.argv[i+1] : "as recorded";
-if(i>=0){ const n=parseInt(process.argv[i+1],10); const m=moves.find(x=>x.n===n); m.choice=m.choice==="left"?"right":"left"; }
+if(i>=0){
+  const n=parseInt(process.argv[i+1],10);
+  const m=Number.isFinite(n) ? moves.find(x=>x.n===n) : null;
+  if(!m){
+    // A control that cannot run must say so in a sentence, not crash in a stack trace.
+    console.log("mode      "+mode+" (refused)");
+    console.log("log       "+moves.length+" move(s)");
+    console.log("REFUSED   "+(Number.isFinite(n)
+      ? "no move numbered "+n+" in state/moves.json, nothing to flip"
+      : "--flip needs a move number, e.g. --flip 1"));
+    process.exit(2);
+  }
+  m.choice=m.choice==="left"?"right":"left";
+}
 let cur=e.init(state.seed,cards,state.first,state.rule);
 let bad=null;
 for(const m of moves){

@@ -1,9 +1,9 @@
 {
  "v": 1,
  "seed": 20261202,
- "first": "Zeus",
+ "first": "Hades",
  "turn": 0,
- "seat": "Zeus",
+ "seat": "Hades",
  "rule": {
   "band": 8
  },
@@ -41,5 +41,5 @@
  },
  "over": null,
  "log": [],
- "fp": "97beacc6"
+ "fp": "22e94220"
 }
