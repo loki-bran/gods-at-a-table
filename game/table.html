@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gods at a Table, two seats</title>
+<style>
+:root{--bg:#0d0f14;--ink:#e8e3d6;--dim:#8a8577;--hi:#7de3a1;--lo:#e37d7d;--line:#2a2d36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-monospace,Menlo,monospace}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:18px;font-weight:600;letter-spacing:.04em;margin:0 0 4px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:22px}
+.god{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em}
+.m{display:grid;grid-template-columns:78px 1fr 30px;gap:10px;align-items:center;margin:5px 0}
+.m .nm{font-size:13px;color:var(--dim)}
+.m .nm.own{color:var(--ink)}
+.bar{height:10px;background:#1a1d25;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:#41506b}
+.bar i.hi{background:var(--hi)}.bar i.lo{background:var(--lo)}
+.v{text-align:right;font-size:13px;color:var(--dim)}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:20px 0;background:#12151c}
+.card .who{font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.card .txt{margin:8px 0 12px;font-size:16px}
+.opt{display:block;width:100%;text-align:left;background:#171b23;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;margin:6px 0;font:inherit;cursor:default}
+.opt .tag{color:var(--dim);font-size:11px;letter-spacing:.1em;margin-right:8px}
+.opt .fx{float:right;color:var(--dim);font-size:12px}
+.note{color:var(--dim);font-size:12px;margin-top:-6px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);color:var(--dim)}
+th{color:var(--ink);font-weight:500}
+td.you{color:var(--ink)}
+</style></head>
+<body><main>
+<h1>Gods at a Table &middot; two seats</h1>
+<div class="sub">Zeus holds people and faith. Hades holds food and coin. The kingdom always holds 20.</div>
+<div id="app">loading state&hellip;</div>
+</main>
+<script>
+const ORDER=["people","food","faith","coin"], OWN={Zeus:["people","faith"],Hades:["food","coin"]};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+Promise.all([
+  fetch("state/game-01.json").then(r=>r.json()),
+  fetch("state/moves.json").then(r=>r.json()).catch(()=>[]),
+  fetch("cards.json").then(r=>r.json())
+]).then(([s,moves,cards])=>{
+  const card = s.over ? null : cards.find(c=>c.id===s.queue[s.seat][0]);
+  const rows = ORDER.map(m=>`<div class="m"><div class="nm ${OWN[s.seat].includes(m)?"own":""}">${m}</div>
+    <div class="bar"><i class="${s.meters[m]>=8?"hi":s.meters[m]<=2?"lo":""}" style="width:${s.meters[m]*10}%"></i></div>
+    <div class="v">${s.meters[m]}</div></div>`).join("");
+  const opts = card ? ["left","right"].map(k=>`<div class="opt"><span class="tag">${k.toUpperCase()}</span>${esc(card[k].t)}
+    <span class="fx">${Object.entries(card[k].fx).map(([a,b])=>a+" "+(b>0?"+":"")+b).join(" ")}</span></div>`).join("") : "";
+  const log = moves.length
+    ? `<table><tr><th>#</th><th>seat</th><th>by</th><th>call</th><th>event</th></tr>` +
+      moves.map(m=>`<tr><td>${m.n}</td><td>${esc(m.seat)}</td><td>${esc(m.by)}</td><td>${esc(m.choice)}</td><td>${esc(m.event||"")}</td></tr>`).join("") + `</table>`
+    : `<div class="note">The log is empty. The opening card is on the table and ${s.seat} has the first call.</div>`;
+  document.getElementById("app").innerHTML = `
+    <div class="god"><span>${s.seat} to move</span><span>score Zeus ${s.score.Zeus} &middot; Hades ${s.score.Hades}</span></div>
+    ${rows}
+    ${card ? `<div class="card"><div class="who">${esc(card.god)} &middot; ${esc(card.id)}</div>
+      <div class="txt">${esc(card.text)}</div>${opts}
+      <div class="note">A move is a line in the log, not a click. Committing it is the move.</div></div>`
+      : `<div class="card"><div class="txt">Run over: ${esc(JSON.stringify(s.over))}</div></div>`}
+    <div class="god"><span>move log</span><span>${esc(s.fp||"")}</span></div>
+    ${log}`;
+}).catch(e=>{document.getElementById("app").textContent="state did not load: "+e.message;});
+</script>
+</body></html>

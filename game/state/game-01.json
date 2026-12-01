@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "seed": 20261202,
+ "first": "Zeus",
+ "turn": 0,
+ "seat": "Zeus",
+ "rule": {
+  "band": 8
+ },
+ "meters": {
+  "people": 5,
+  "food": 5,
+  "faith": 5,
+  "coin": 5
+ },
+ "queue": {
+  "Zeus": [
+   "zeus-4",
+   "zeus-1",
+   "zeus-3",
+   "zeus-2",
+   "zeus-5",
+   "zeus-6"
+  ],
+  "Hades": [
+   "hades-6",
+   "hades-2",
+   "hades-4",
+   "hades-3",
+   "hades-5",
+   "hades-1"
+  ]
+ },
+ "armed": {
+  "Zeus": true,
+  "Hades": true
+ },
+ "score": {
+  "Zeus": 0,
+  "Hades": 0
+ },
+ "over": null,
+ "log": []
+}

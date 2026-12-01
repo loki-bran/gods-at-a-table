@@ -1,0 +1,230 @@
+[
+ {
+  "id": "zeus-1",
+  "god": "Zeus",
+  "text": "A mortal city builds a temple taller than your own.",
+  "left": {
+   "t": "Smite it",
+   "fx": {
+    "people": -2,
+    "faith": 2
+   }
+  },
+  "right": {
+   "t": "Let it stand",
+   "fx": {
+    "people": 2,
+    "food": -2
+   }
+  }
+ },
+ {
+  "id": "zeus-2",
+  "god": "Zeus",
+  "text": "The fields are dry and the farmers are praying for rain.",
+  "left": {
+   "t": "Rain on the plains",
+   "fx": {
+    "food": 2,
+    "faith": -2
+   }
+  },
+  "right": {
+   "t": "Keep the sky clear for the festival",
+   "fx": {
+    "faith": 2,
+    "food": -2
+   }
+  }
+ },
+ {
+  "id": "zeus-3",
+  "god": "Zeus",
+  "text": "A hero demands a weapon forged by you.",
+  "left": {
+   "t": "Forge it",
+   "fx": {
+    "coin": -2,
+    "people": 2
+   }
+  },
+  "right": {
+   "t": "Tell him to make his own",
+   "fx": {
+    "people": -2,
+    "coin": 2
+   }
+  }
+ },
+ {
+  "id": "zeus-4",
+  "god": "Zeus",
+  "text": "Two cities at war, both praying to you for the victory.",
+  "left": {
+   "t": "Favour the one with gold",
+   "fx": {
+    "coin": 2,
+    "people": -2
+   }
+  },
+  "right": {
+   "t": "Favour the one with nothing",
+   "fx": {
+    "people": 2,
+    "coin": -2
+   }
+  }
+ },
+ {
+  "id": "zeus-5",
+  "god": "Zeus",
+  "text": "A priest has been selling the temple's grain.",
+  "left": {
+   "t": "Strike him down",
+   "fx": {
+    "faith": 2,
+    "people": -2
+   }
+  },
+  "right": {
+   "t": "Look away, the market decides",
+   "fx": {
+    "people": 2,
+    "faith": -2
+   }
+  }
+ },
+ {
+  "id": "zeus-6",
+  "god": "Zeus",
+  "text": "An oracle has foretold your fall.",
+  "left": {
+   "t": "Silence the oracle",
+   "fx": {
+    "faith": -2,
+    "people": 2
+   }
+  },
+  "right": {
+   "t": "Fund it, let the people watch",
+   "fx": {
+    "people": -2,
+    "faith": 2
+   }
+  }
+ },
+ {
+  "id": "hades-1",
+  "god": "Hades",
+  "text": "The ferrymen say the fare no longer pays for the boat.",
+  "left": {
+   "t": "Raise the fare",
+   "fx": {
+    "coin": 2,
+    "faith": -2
+   }
+  },
+  "right": {
+   "t": "Let them cross free",
+   "fx": {
+    "faith": 2,
+    "coin": -2
+   }
+  }
+ },
+ {
+  "id": "hades-2",
+  "god": "Hades",
+  "text": "The dead will not stay in their graves.",
+  "left": {
+   "t": "Send them back up",
+   "fx": {
+    "people": 2,
+    "coin": -2
+   }
+  },
+  "right": {
+   "t": "Keep them, they are yours",
+   "fx": {
+    "coin": 2,
+    "people": -2
+   }
+  }
+ },
+ {
+  "id": "hades-3",
+  "god": "Hades",
+  "text": "An old bargain with a mortal house comes due.",
+  "left": {
+   "t": "Honour it, feed the shades",
+   "fx": {
+    "faith": 2,
+    "food": -2
+   }
+  },
+  "right": {
+   "t": "Break it",
+   "fx": {
+    "food": 2,
+    "faith": -2
+   }
+  }
+ },
+ {
+  "id": "hades-4",
+  "god": "Hades",
+  "text": "Famine above. You have grain sealed in the underworld vaults.",
+  "left": {
+   "t": "Open the vaults",
+   "fx": {
+    "food": 2,
+    "coin": -2
+   }
+  },
+  "right": {
+   "t": "Keep them sealed, the price is right",
+   "fx": {
+    "coin": 2,
+    "food": -2
+   }
+  }
+ },
+ {
+  "id": "hades-5",
+  "god": "Hades",
+  "text": "A queen offers her crown for one day back among the living.",
+  "left": {
+   "t": "Let her up",
+   "fx": {
+    "people": 2,
+    "coin": -2
+   }
+  },
+  "right": {
+   "t": "Take the crown, keep her down",
+   "fx": {
+    "coin": 2,
+    "people": -2
+   }
+  }
+ },
+ {
+  "id": "hades-6",
+  "god": "Hades",
+  "text": "The river floods the lower halls and the shades are washing away.",
+  "left": {
+   "t": "Rebuild with grain from the stores",
+   "fx": {
+    "food": -2,
+    "faith": 2
+   }
+  },
+  "right": {
+   "t": "Let the river take them",
+   "fx": {
+    "faith": -2,
+    "coin": 2
+   }
+  }
+ }
+]

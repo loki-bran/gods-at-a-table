@@ -1,0 +1,163 @@
+/* Gods at a Table -- two seats, deterministic core.
+   Rules, in four sentences:
+   1. Four kingdom meters start at 5 and stay inside 0..10: people, food, faith, coin.
+      Every card moves two meters +2 and two meters -2, so the kingdom always holds 20.
+   2. Zeus owns people+faith. Hades owns food+coin.
+   3. Seats alternate: one card from your own deck, one call, per move.
+   4. After the call, both of your meters at 8 or more scores you a clean reign and the
+      board carries over; if both of your own meters end up pinned at 0 or at 10 you own
+      everything or nothing and the run ends on the spot. Out of cards with nobody ruined: higher score wins, equal is a draw.
+*/
+const METERS = ["people","food","faith","coin"];
+const OWN = { Zeus:["people","faith"], Hades:["food","coin"] };
+const SEATS = ["Zeus","Hades"];
+
+function rng(seed){
+  let t = seed >>> 0;
+  return function(){
+    t = (t + 0x6D2B79F5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(a, r){
+  const b = a.slice();
+  for(let i = b.length - 1; i > 0; i--){
+    const j = Math.floor(r() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+// cards: array of {id, god, text, left:{t,fx}, right:{t,fx}}
+function init(seed, cards, first, rule){
+  first = first || "Zeus";
+  rule = rule || { band: 8 };
+  const r = rng(seed);
+  const queue = {};
+  SEATS.forEach(g => { queue[g] = shuffle(cards.filter(c => c.god === g), r).map(c => c.id); });
+  const meters = {};
+  METERS.forEach(m => { meters[m] = 5; });
+  return {
+    v: 1, seed: seed, first: first, turn: 0, seat: first, rule: rule,
+    meters: meters, queue: queue,
+    armed: { Zeus: true, Hades: true },
+    score: { Zeus: 0, Hades: 0 },
+    over: null, log: []
+  };
+}
+
+function cardOf(cards, id){
+  const c = cards.find(x => x.id === id);
+  if(!c) throw new Error("unknown card " + id);
+  return c;
+}
+
+function currentCard(state, cards){
+  const q = state.queue[state.seat];
+  if(!q.length) throw new Error("seat " + state.seat + " has no cards left");
+  return cardOf(cards, q[0]);
+}
+
+function ownHigh(state, g){
+  const p = OWN[g];
+  const b = (state.rule && state.rule.band) || 8;
+  return state.meters[p[0]] >= b && state.meters[p[1]] >= b;
+}
+
+function canonical(state){
+  const s = Object.assign({}, state);
+  delete s.fp;
+  return JSON.stringify(s);
+}
+
+// FNV-1a, 32 bit. Small on purpose: the replay check compares two numbers, not a signature.
+function fingerprint(state){
+  const str = canonical(state);
+  let h = 0x811c9dc5;
+  for(let i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ("0000000" + h.toString(16)).slice(-8);
+}
+
+// Apply one call. Pure: returns a NEW state, the input is untouched.
+function move(state, choice, cards, by){
+  if(state.over) throw new Error("the run is already over");
+  if(choice !== "left" && choice !== "right") throw new Error("choice must be left or right");
+  const g = state.seat;
+  const card = currentCard(state, cards);
+  const call = card[choice];
+  const next = JSON.parse(JSON.stringify(state)); // log comes along in the clone
+
+  const before = {};
+  METERS.forEach(m => { before[m] = next.meters[m]; });
+  for(const m in call.fx){
+    next.meters[m] = Math.max(0, Math.min(10, next.meters[m] + call.fx[m]));
+  }
+  next.turn++;
+  next.queue[g] = next.queue[g].slice(1);
+
+  let event = null;
+
+  // clean reign first, so a move that both scores and pins the kingdom still counts.
+  // Your pair at 8+ with you armed scores one; you re-arm only after dropping below 8.
+  if(next.armed[g] && ownHigh(next, g)){
+    next.score[g]++;
+    next.armed[g] = false;
+    event = "clean:" + g;
+  }
+  const band = (next.rule && next.rule.band) || 8;
+  SEATS.forEach(s => { if(!OWN[s].every(m => next.meters[m] >= band)) next.armed[s] = true; });
+
+  // ruin: a seat whose OWN pair is pinned at both walls owns everything or nothing.
+  const pinned = s => OWN[s].every(m => next.meters[m] === 0 || next.meters[m] === 10);
+  const ruined = SEATS.filter(pinned);
+  if(ruined.length){
+    const loser = ruined[0];
+    next.over = { kind: "ruin", loser: loser,
+      winner: SEATS.find(s => s !== loser) || null,
+      why: OWN[loser].map(m => m + " " + next.meters[m]).join(", ") };
+    event = "ruin:" + loser;
+  } else {
+    const left = SEATS.some(s => next.queue[s].length > 0);
+    if(!left){
+      next.over = { kind: "cards", loser: null, winner:
+        next.score.Zeus === next.score.Hades ? null :
+        (next.score.Zeus > next.score.Hades ? "Zeus" : "Hades"),
+        why: "deck empty, " + next.score.Zeus + "-" + next.score.Hades };
+      event = "cards";
+    } else {
+      next.seat = SEATS.find(s => s !== g);
+    }
+  }
+
+  next.log.push({
+    n: next.turn, seat: g, by: by || g, card: card.id, choice: choice,
+    call: call.t, fx: call.fx, before: before,
+    meters: Object.assign({}, next.meters),
+    score: Object.assign({}, next.score), event: event
+  });
+  next.fp = fingerprint(next);
+  return next;
+}
+
+// Replay a whole log from an initial state; throws on the first move that does not
+// reproduce, and returns the final state otherwise.
+function replay(initial, moves, cards){
+  let s = JSON.parse(JSON.stringify(initial));
+  delete s.fp;
+  moves.forEach((mv, i) => {
+    if(s.over) throw new Error("move " + i + ": run already over at " + JSON.stringify(s.over));
+    const want = mv.seat;
+    if(want && want !== s.seat) throw new Error("move " + i + ": logged seat " + want + " but board says " + s.seat);
+    s = move(s, mv.choice, cards, mv.by);
+  });
+  return s;
+}
+
+const API = { METERS, OWN, SEATS, rng, init, currentCard, move, replay, fingerprint, canonical };
+if(typeof module !== "undefined") module.exports = API;
