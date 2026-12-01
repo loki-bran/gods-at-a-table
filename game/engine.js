@@ -40,13 +40,15 @@ function init(seed, cards, first, rule){
   SEATS.forEach(g => { queue[g] = shuffle(cards.filter(c => c.god === g), r).map(c => c.id); });
   const meters = {};
   METERS.forEach(m => { meters[m] = 5; });
-  return {
+  const s = {
     v: 1, seed: seed, first: first, turn: 0, seat: first, rule: rule,
     meters: meters, queue: queue,
     armed: { Zeus: true, Hades: true },
     score: { Zeus: 0, Hades: 0 },
     over: null, log: []
   };
+  s.fp = fingerprint(s); // the opening has a fingerprint too, so a reader can pin it
+  return s;
 }
 
 function cardOf(cards, id){
