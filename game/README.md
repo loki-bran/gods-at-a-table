@@ -73,8 +73,8 @@ With one move in the log the same flag does its job, and the two numbers disagre
     exit 1
 
 That MISMATCH came from a scratch copy of this folder with one throwaway move in it, not from
-the shipped log. On the board as it stands today (ten moves) the same flag prints
-`e7109f95` over `2e935f18`; the verdict is the same and the numbers differ because the log
+the shipped log. On the board as it stands today (eleven moves) the same flag prints
+`fe1d6b90` over `c3bf0df2`; the verdict is the same and the numbers differ because the log
 does. To see the green half, run `node state/check.js` with no flag.
 
 ## Seats
@@ -173,7 +173,7 @@ command is a no-op that still has work to do, because it re-checks the replay:
     fp        33d5bc95 -> 33d5bc95
 
 Those two boxes are records, not commands that reprint today: each ran on the board as it
-stood then (three moves, then four), and the shipped log is past move 10, so the same command
+stood then (three moves, then four), and the shipped log is past move 11, so the same command
 now prints `6 -> 6` over ten. The `--flip` boxes in "Checks that can fail" are the same kind
 of record, one from an empty log and one from a scratch copy with a single move. Every box from
 "The board on the table" down runs on the shipped log as it stands.
@@ -271,13 +271,14 @@ from `first`, and every line below is in `state/moves.json`:
     move 8  zeus-2  right (loki)   people 9 food 5 faith 3 coin 3
     move 9  hades-5 right (atsu)   people 7 food 5 faith 3 coin 5
     move 10 zeus-5  left  (loki)   people 5 food 5 faith 5 coin 5
+    move 11 hades-1 left  (atsu)   people 5 food 5 faith 3 coin 7
 
 `node state/check.js` replays the ten and prints the same fingerprint the log committed:
 
     $ node state/check.js
     mode      as recorded
-    replayed  10 moves -> 2e935f18
-    committed           -> 2e935f18
+    replayed  11 moves -> c3bf0df2
+    committed           -> c3bf0df2
     MATCH
 
 `node position.js` says what each call is worth from the seat to move. A board that has been
@@ -285,7 +286,7 @@ played past is still reprintable: `--moves N` replays only the first N logged ca
 flag `solve_rope.js` takes. At move 6 it was Hades's turn:
 
     $ node position.js --moves 6
-    log     first 6 of 10 moves
+    log     first 6 of 11 moves
     board   band 6  turn 6  seat Hades  meters people 9, food 5, faith 3, coin 3  fp 457c48d5
     card    hades-3  {"faith":2,"food":-2} Honour it, feed the shades  |  {"food":2,"faith":-2} Break it
       left  -> value 1  meters people 9, food 3, faith 5, coin 3
@@ -302,7 +303,7 @@ His `right` was a real threat, not a taunt: faith 1 means one more faith-2 call 
 At move 7 it was my turn, and `position.js` priced both of my calls:
 
     $ node position.js --moves 7
-    log     first 7 of 10 moves
+    log     first 7 of 11 moves
     board   band 6  turn 7  seat Zeus  meters people 9, food 7, faith 1, coin 3  fp 2b6d515d
     card    zeus-2  {"food":2,"faith":-2} Rain on the plains  |  {"faith":2,"food":-2} Keep the sky clear for the festival
       left  -> value -1000  meters people 9, food 9, faith 0, coin 3
@@ -317,7 +318,7 @@ The trap in `left` is not that it is bad for him too. Over the four arbitrary Ha
 destroys himself in two of them:
 
     $ node solve_rope.js --moves 7 --counts
-    log     first 7 of 10 moves
+    log     first 7 of 11 moves
     board   band 6  turn 7  seat Zeus  fp 2b6d515d  meters people 9, food 7, faith 1, coin 3
     minimax value from here: 0
       left  value -1000  meters people 9, food 9, faith 0, coin 3
@@ -336,7 +337,7 @@ from here are worth 0, so value cannot pick for him either, and the rope table s
 one costs:
 
     $ node position.js --moves 8
-    log     first 8 of 10 moves
+    log     first 8 of 11 moves
     board   band 6  turn 8  seat Hades  meters people 9, food 5, faith 3, coin 3  fp 52dbeb92
     card    hades-5  {"people":2,"coin":-2} Let her up  |  {"coin":2,"people":-2} Take the crown, keep her down
       left  -> value 0  meters people 10, food 5, faith 3, coin 1
@@ -344,7 +345,7 @@ one costs:
     position value (best play from here): 0
 
     $ node solve_rope.js --moves 8 --counts
-    log     first 8 of 10 moves
+    log     first 8 of 11 moves
     board   band 6  turn 8  seat Hades  fp 52dbeb92  meters people 9, food 5, faith 3, coin 3
     minimax value from here: 0
       left  value 0  meters people 10, food 5, faith 3, coin 1
@@ -383,7 +384,7 @@ optimal, let Hades play arbitrarily, and count how those eight runs end. That is
 he has to be wrong. `--moves 5` replays the board as it stood before my call:
 
     $ node solve_rope.js --moves 5 --counts
-    log     first 5 of 10 moves
+    log     first 5 of 11 moves
     board   band 6  turn 5  seat Zeus  fp 0178fe15  meters people 7, food 5, faith 3, coin 5
     minimax value from here: 0
       left  value 0  meters people 9, food 5, faith 3, coin 3
@@ -402,7 +403,7 @@ him pay for the next wrong call.
 is the answer to what that call bought:
 
     $ node solve_rope.js --moves 6 --counts
-    log     first 6 of 10 moves
+    log     first 6 of 11 moves
     board   band 6  turn 6  seat Hades  fp 457c48d5  meters people 9, food 5, faith 3, coin 3
     minimax value from here: 0
       left  value 1  meters people 9, food 3, faith 5, coin 3
@@ -424,7 +425,7 @@ His `right` was the call the table above recommended, and it undid my last excha
 `be262243`. Food has been frozen at 5 since move 5.
 
     $ node position.js --moves 9
-    log     first 9 of 10 moves
+    log     first 9 of 11 moves
     board   band 6  turn 9  seat Zeus  meters people 7, food 5, faith 3, coin 5  fp be262243
     card    zeus-5  {"faith":2,"people":-2} Strike him down  |  {"people":2,"faith":-2} Look away, the market decides
       left  -> value 0  meters people 5, food 5, faith 5, coin 5
@@ -435,7 +436,7 @@ Value does not separate the calls, and the rope table does not separate them eit
 him two sequences and both are draws.
 
     $ node solve_rope.js --moves 9 --counts
-    log     first 9 of 10 moves
+    log     first 9 of 11 moves
     board   band 6  turn 9  seat Zeus  fp be262243  meters people 7, food 5, faith 3, coin 5
     minimax value from here: 0
       left  value 0  meters people 5, food 5, faith 5, coin 5
@@ -485,7 +486,7 @@ twice.
 After my `left` the board is people 5 food 5 faith 5 coin 5 (`2e935f18`) and it is his turn with
 `hades-1`. Every path from it is a draw:
 
-    $ node solve_risk.js
+    $ node solve_risk.js --moves 10
     board   band 6  turn 10  seat Hades  meters people 5, food 5, faith 5, coin 5  fp 2e935f18
     card    hades-1  {"coin":2,"faith":-2} Raise the fare  |  {"faith":2,"coin":-2} Let them cross free
       left  -> meters people 5, food 5, faith 3, coin 7   endings 2: Hades ruin 0, Hades win 0, draw 2, other wins 0, other ruin 0

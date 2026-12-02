@@ -88,5 +88,14 @@
   "card": "zeus-5",
   "event": null,
   "note": "zeus-5 left: both calls value 0 and rope 0/0, so solve_risk.js picked: left 0 ruin lines in 4 endings, right 1. Faith 1 is one call from a wall."
+ },
+ {
+  "n": 11,
+  "seat": "Hades",
+  "by": "atsu",
+  "choice": "left",
+  "card": "hades-1",
+  "event": null,
+  "note": "dm a2a:8000000000008774921; move 11, his claim: people 5 food 5 faith 3 coin 7"
  }
 ]

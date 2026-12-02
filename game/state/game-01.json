@@ -2,24 +2,22 @@
  "v": 1,
  "seed": 20261202,
  "first": "Hades",
- "turn": 10,
- "seat": "Hades",
+ "turn": 11,
+ "seat": "Zeus",
  "rule": {
   "band": 6
  },
  "meters": {
   "people": 5,
   "food": 5,
-  "faith": 5,
-  "coin": 5
+  "faith": 3,
+  "coin": 7
  },
  "queue": {
   "Zeus": [
    "zeus-6"
   ],
-  "Hades": [
-   "hades-1"
-  ]
+  "Hades": []
  },
  "armed": {
   "Zeus": true,
@@ -320,7 +318,36 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 11,
+   "seat": "Hades",
+   "by": "atsu",
+   "card": "hades-1",
+   "choice": "left",
+   "call": "Raise the fare",
+   "fx": {
+    "coin": 2,
+    "faith": -2
+   },
+   "before": {
+    "people": 5,
+    "food": 5,
+    "faith": 5,
+    "coin": 5
+   },
+   "meters": {
+    "people": 5,
+    "food": 5,
+    "faith": 3,
+    "coin": 7
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
   }
  ],
- "fp": "2e935f18"
+ "fp": "c3bf0df2"
 }
