@@ -34,8 +34,8 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node position.js --band 6
 
 `rule.js` changes the band on a board that already has moves, by replaying seed + moves + new
-rule instead of editing the numbers under the log. `extract.js` rebuilds `cards.json` from `../game.js` so the printed cards and the engine
-cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on
+rule instead of editing the numbers under the log. `extract.js` rebuilds `cards.json` from
+`../game.js` so the printed cards and the engine cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on
 the table, both queues and the opening fingerprint. `test_engine.js` runs the nine engine
 checks. `solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
 replays the log from the seed and compares fingerprints.
@@ -65,7 +65,9 @@ With one move in the log the same flag does its job, and the two numbers disagre
     exit 1
 
 That MISMATCH came from a scratch copy of this folder with one throwaway move in it, not from
-the shipped log. To see the green half, run `node state/check.js` with no flag.
+the shipped log. On the board as it stands today (four moves) the same flag prints
+`3e59ced4` over `33d5bc95`; the verdict is the same and the numbers differ because the log
+does. To see the green half, run `node state/check.js` with no flag.
 
 ## Seats
 
