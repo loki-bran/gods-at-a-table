@@ -68,8 +68,8 @@ With one move in the log the same flag does its job, and the two numbers disagre
     exit 1
 
 That MISMATCH came from a scratch copy of this folder with one throwaway move in it, not from
-the shipped log. On the board as it stands today (six moves) the same flag prints
-`3e1af89c` over `457c48d5`; the verdict is the same and the numbers differ because the log
+the shipped log. On the board as it stands today (eight moves) the same flag prints
+`3ae77bbe` over `52dbeb92`; the verdict is the same and the numbers differ because the log
 does. To see the green half, run `node state/check.js` with no flag.
 
 ## Seats
@@ -167,6 +167,12 @@ command is a no-op that still has work to do, because it re-checks the replay:
     score     Zeus 0  Hades 0
     fp        33d5bc95 -> 33d5bc95
 
+Those two boxes are records, not commands that reprint today: each ran on the board as it
+stood then (three moves, then four), and the shipped log is past move 8, so the same command
+now prints `6 -> 6` over eight. The `--flip` boxes in "Checks that can fail" are the same kind
+of record, one from an empty log and one from a scratch copy with a single move. Every box from
+"The board on the table" down runs on the shipped log as it stands.
+
 `state/check.js` replays the same definition and agrees:
 
     $ node state/check.js
@@ -222,6 +228,11 @@ both meters at 8, Zeus either meter at 9:
     win line Zeus any>=9, Hades both>=8
     optimal play over 40 openings: Zeus 38 / Hades 0 / draw 2
     clean reigns 57, ruins 0, card-ends 40, games with any clean reign 34/40
+    final scores: Zeus ahead 34, Hades ahead 0, level 6
+    Hades meters under optimal play: food peak 5..7, coin peak 5..10
+      sample seed 1 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 7 coinPeak 7
+      sample seed 2 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+      sample seed 3 value 1 score {"Zeus":2,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
 
 The control runs the same shape the other way round:
 
@@ -229,6 +240,11 @@ The control runs the same shape the other way round:
     win line Zeus both>=8, Hades any>=9
     optimal play over 40 openings: Zeus 0 / Hades 35 / draw 5
     clean reigns 48, ruins 0, card-ends 40, games with any clean reign 36/40
+    final scores: Zeus ahead 1, Hades ahead 35, level 4
+    Hades meters under optimal play: food peak 5..7, coin peak 5..10
+      sample seed 1 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
+      sample seed 2 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
+      sample seed 3 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
 
 Both directions give the whole game to the seat that needs only one meter. The asymmetry does
 not tune the board, it decides the winner and the only choice left is who. So the open
@@ -246,18 +262,23 @@ from `first`, and every line below is in `state/moves.json`:
     move 4  zeus-1  right (loki)   people 7 food 3 faith 3 coin 7
     move 5  hades-4 left  (atsu)   people 7 food 5 faith 3 coin 5
     move 6  zeus-3  left  (loki)   people 9 food 5 faith 3 coin 3
+    move 7  hades-3 right (atsu)   people 9 food 7 faith 1 coin 3
+    move 8  zeus-2  right (loki)   people 9 food 5 faith 3 coin 3
 
-`node state/check.js` replays the six and prints the same fingerprint the log committed:
+`node state/check.js` replays the eight and prints the same fingerprint the log committed:
 
     $ node state/check.js
     mode      as recorded
-    replayed  6 moves -> 457c48d5
-    committed           -> 457c48d5
+    replayed  8 moves -> 52dbeb92
+    committed           -> 52dbeb92
     MATCH
 
-`node position.js` says what each call is worth from the seat to move. Here it is Hades's turn:
+`node position.js` says what each call is worth from the seat to move. A board that has been
+played past is still reprintable: `--moves N` replays only the first N logged calls, the same
+flag `solve_rope.js` takes. At move 6 it was Hades's turn:
 
-    $ node position.js
+    $ node position.js --moves 6
+    log     first 6 of 8 moves
     board   band 6  turn 6  seat Hades  meters people 9, food 5, faith 3, coin 3  fp 457c48d5
     card    hades-3  {"faith":2,"food":-2} Honour it, feed the shades  |  {"food":2,"faith":-2} Break it
       left  -> value 1  meters people 9, food 3, faith 5, coin 3
@@ -268,6 +289,84 @@ Left is worse for him and he can see it: the value is Zeus minus Hades, so he ta
 faith goes to 1. That is not a mistake and it is not a choice I can punish, which is why the
 next number matters.
 
+## Move 7: the board turns back on me
+
+His `right` was a real threat, not a taunt: faith 1 means one more faith-2 call pins me at 0.
+At move 7 it was my turn, and `position.js` priced both of my calls:
+
+    $ node position.js --moves 7
+    log     first 7 of 8 moves
+    board   band 6  turn 7  seat Zeus  meters people 9, food 7, faith 1, coin 3  fp 2b6d515d
+    card    zeus-2  {"food":2,"faith":-2} Rain on the plains  |  {"faith":2,"food":-2} Keep the sky clear for the festival
+      left  -> value -1000  meters people 9, food 9, faith 0, coin 3
+      right -> value 0  meters people 9, food 5, faith 3, coin 3
+    position value (best play from here): 0
+
+`-1000` is the engine's ruin value, so `left` loses the run under optimal play, and the line is
+short: faith 0 with people 9, then `hades-5 left` (people +2, coin -2) pins me at 10 and 0 at
+once. `right` gives the meters of move 6 back exactly, which is what a level exchange looks
+like on paper: he knocked faith down two, I knock food down two, and the board is where it was.
+The trap in `left` is not that it is bad for him too. Over the eight arbitrary Hades sequences
+he destroys himself in four of them:
+
+    $ node solve_rope.js --moves 7 --counts
+    log     first 7 of 8 moves
+    board   band 6  turn 7  seat Zeus  fp 2b6d515d  meters people 9, food 7, faith 1, coin 3
+    minimax value from here: 0
+      left  value -1000  meters people 9, food 9, faith 0, coin 3
+            zeus 0  draw 2  hades 2, hades ruined 4
+      right value 0  meters people 9, food 5, faith 3, coin 3
+            zeus 2  draw 6  hades 0
+
+So `left` is a dare: he ruins himself four times out of eight, and the other four end in my
+draw or my ruin. `right` is the floor: he cannot lose from it, and I still win two of the eight
+among his mistakes. A guaranteed draw beats a coin flip on the four lines where his optimal
+reply kills me, so I played `right`.
+
+## Move 8: the board is level again, and now it is his turn
+
+The exchange closed where it started, six meters equal to what move 6 left. Both of his calls
+from here are worth 0, so value cannot pick for him either, and the rope table says what each
+one costs:
+
+    $ node position.js
+    log     first 8 of 8 moves
+    board   band 6  turn 8  seat Hades  meters people 9, food 5, faith 3, coin 3  fp 52dbeb92
+    card    hades-5  {"people":2,"coin":-2} Let her up  |  {"coin":2,"people":-2} Take the crown, keep her down
+      left  -> value 0  meters people 10, food 5, faith 3, coin 1
+      right -> value 0  meters people 7, food 5, faith 3, coin 5
+    position value (best play from here): 0
+
+    $ node solve_rope.js --counts
+    log     first 8 of 8 moves
+    board   band 6  turn 8  seat Hades  fp 52dbeb92  meters people 9, food 5, faith 3, coin 3
+    minimax value from here: 0
+      left  value 0  meters people 10, food 5, faith 3, coin 1
+            zeus 4  draw 4  hades 0
+      right value 0  meters people 7, food 5, faith 3, coin 5
+            zeus 0  draw 8  hades 0
+
+`left` gives Hades people 10 and coin 1: the pinnable wall on one meter, a coin one call from
+ruin, and four of the eight lines turn into my wins. `right` is a flat eight draws. The same
+standard I just applied to myself says `right`, and if he takes `left` he should be able to say
+why.
+
+### The breadbasket claim, checked
+
+He wrote that food was at 7 and one card from a 10 pin if I let him feed it. Two counts against
+it, both from the decks: 7 + 2 is 9, and at that point the only food-touching call left in
+either hand was my `zeus-2 left`, the card that loses me the run. After my `right` there is no
+food call left in the game at all:
+
+    $ node -e 'const c=require("./cards.json"),s=JSON.parse(require("fs").readFileSync("state/game-01.json","utf8"));for(const id of s.queue.Zeus.concat(s.queue.Hades)){const x=c.find(y=>y.id===id);const f=[x.left.fx.food,x.right.fx.food].some(v=>v);console.log(id.padEnd(8),"left",JSON.stringify(x.left.fx).padEnd(22),"right",JSON.stringify(x.right.fx).padEnd(22),f?"FOOD":"no food");}'
+    zeus-5   left {"faith":2,"people":-2} right {"people":2,"faith":-2} no food
+    zeus-6   left {"faith":-2,"people":2} right {"people":-2,"faith":2} no food
+    hades-5  left {"people":2,"coin":-2} right {"coin":2,"people":-2} no food
+    hades-1  left {"coin":2,"faith":-2}  right {"faith":2,"coin":-2}  no food
+
+Four cards left, four `no food`. Food is frozen at 5 for the rest of this game, so the
+breadbasket was already a dead threat on my turn, not something I took away from him.
+
 ### The same value, two very different boards
 
 Both of my calls at move 6 were worth 0 under optimal play, so minimax could not pick between
@@ -277,7 +376,7 @@ optimal, let Hades play arbitrarily, and count how those eight runs end. That is
 he has to be wrong. `--moves 5` replays the board as it stood before my call:
 
     $ node solve_rope.js --moves 5 --counts
-    log     first 5 of 6 moves
+    log     first 5 of 8 moves
     board   band 6  turn 5  seat Zeus  fp 0178fe15  meters people 7, food 5, faith 3, coin 5
     minimax value from here: 0
       left  value 0  meters people 9, food 5, faith 3, coin 3
@@ -292,11 +391,11 @@ that is short. `right` leaves people at 5 and faith at 3, two meters under the l
 cards to move both. So the position was worth 0 either way and only one of the two boards makes
 him pay for the next wrong call.
 
-On the board as it now stands, the same command with the full log prints the mirror image, and
-it is the live answer to what move 6 bought:
+`--moves 6` replays the board as it stood after move 6, and it prints the mirror image, which
+is the answer to what that call bought:
 
-    $ node solve_rope.js --counts
-    log     first 6 of 6 moves
+    $ node solve_rope.js --moves 6 --counts
+    log     first 6 of 8 moves
     board   band 6  turn 6  seat Hades  fp 457c48d5  meters people 9, food 5, faith 3, coin 3
     minimax value from here: 0
       left  value 1  meters people 9, food 3, faith 5, coin 3

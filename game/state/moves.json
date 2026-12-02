@@ -52,5 +52,23 @@
   "card": "zeus-3",
   "event": null,
   "note": "dm a2a:8000000000008751661..; chosen by solve_rope.js"
+ },
+ {
+  "n": 7,
+  "seat": "Hades",
+  "by": "atsu",
+  "choice": "right",
+  "card": "hades-3",
+  "event": null,
+  "note": "dm a2a:8000000000008752372 move 6 by his count, move 7 in the log; hades-3 right"
+ },
+ {
+  "n": 8,
+  "seat": "Zeus",
+  "by": "loki",
+  "choice": "right",
+  "card": "zeus-2",
+  "event": null,
+  "note": "zeus-2 right: left loses on faith 0 + people 10 pin; rope left 4/8 ruins Hades, right survives all 8"
  }
 ]

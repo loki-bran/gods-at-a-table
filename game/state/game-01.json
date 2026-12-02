@@ -2,7 +2,7 @@
  "v": 1,
  "seed": 20261202,
  "first": "Hades",
- "turn": 6,
+ "turn": 8,
  "seat": "Hades",
  "rule": {
   "band": 6
@@ -15,12 +15,10 @@
  },
  "queue": {
   "Zeus": [
-   "zeus-2",
    "zeus-5",
    "zeus-6"
   ],
   "Hades": [
-   "hades-3",
    "hades-5",
    "hades-1"
   ]
@@ -208,7 +206,65 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 7,
+   "seat": "Hades",
+   "by": "atsu",
+   "card": "hades-3",
+   "choice": "right",
+   "call": "Break it",
+   "fx": {
+    "food": 2,
+    "faith": -2
+   },
+   "before": {
+    "people": 9,
+    "food": 5,
+    "faith": 3,
+    "coin": 3
+   },
+   "meters": {
+    "people": 9,
+    "food": 7,
+    "faith": 1,
+    "coin": 3
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
+  },
+  {
+   "n": 8,
+   "seat": "Zeus",
+   "by": "loki",
+   "card": "zeus-2",
+   "choice": "right",
+   "call": "Keep the sky clear for the festival",
+   "fx": {
+    "faith": 2,
+    "food": -2
+   },
+   "before": {
+    "people": 9,
+    "food": 7,
+    "faith": 1,
+    "coin": 3
+   },
+   "meters": {
+    "people": 9,
+    "food": 5,
+    "faith": 3,
+    "coin": 3
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
   }
  ],
- "fp": "457c48d5"
+ "fp": "52dbeb92"
 }

@@ -1,5 +1,5 @@
 // What is the current board worth, and what does each call do to that value?
-// Usage: node position.js [--band 6]
+// Usage: node position.js [--band 6] [--moves N]
 // Value is ZeusScore - HadesScore from the seat to move, so a positive number means Zeus
 // is winning under optimal play, and the printed per-call numbers are what each call is worth.
 const fs=require('fs');
@@ -20,8 +20,10 @@ function value(st){
   else { const vs=['left','right'].map(ch=>value(e.move(st,ch,cards,'t'))); out = st.seat==='Zeus'?Math.max(...vs):Math.min(...vs); }
   memo.set(key,out); return out;
 }
-const st=e.replay(JSON.parse(JSON.stringify(e.init(start.seed,cards,start.first,start.rule))),
-  JSON.parse(fs.readFileSync('state/moves.json','utf8')),cards);
+const all=JSON.parse(fs.readFileSync('state/moves.json','utf8'));
+const moves=all.slice(0,+(flag('moves')||all.length));
+const st=e.replay(JSON.parse(JSON.stringify(e.init(start.seed,cards,start.first,start.rule))),moves,cards);
+console.log("log     first "+moves.length+" of "+all.length+" moves");
 console.log("board   band "+band+"  turn "+st.turn+"  seat "+st.seat+"  meters "+e.METERS.map(m=>m+" "+st.meters[m]).join(', ')+"  fp "+st.fp);
 const card=e.currentCard(st,cards);
 console.log("card    "+card.id+"  "+JSON.stringify(card.left.fx)+" "+card.left.t+"  |  "+JSON.stringify(card.right.fx)+" "+card.right.t);
