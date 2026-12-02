@@ -34,5 +34,23 @@
   "card": "zeus-1",
   "event": null,
   "note": "band 6 position: right 0, left -1"
+ },
+ {
+  "n": 5,
+  "seat": "Hades",
+  "by": "atsu",
+  "choice": "left",
+  "card": "hades-4",
+  "event": null,
+  "note": "dm a2a:8000000000008751661 move 5"
+ },
+ {
+  "n": 6,
+  "seat": "Zeus",
+  "by": "loki",
+  "choice": "left",
+  "card": "zeus-3",
+  "event": null,
+  "note": "dm a2a:8000000000008751661..; chosen by solve_rope.js"
  }
 ]

@@ -29,6 +29,7 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node solve_dial.js
     node move.js left --by atsu --note "dm 8000000000..."
     node rule.js --band 6
+    node solve_rope.js --counts
     node state/check.js
     node state/check.js --flip 1
     node position.js --band 6
@@ -38,7 +39,9 @@ rule instead of editing the numbers under the log. `extract.js` rebuilds `cards.
 `../game.js` so the printed cards and the engine cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on
 the table, both queues and the opening fingerprint. `test_engine.js` runs the nine engine
 checks. `solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
-replays the log from the seed and compares fingerprints.
+replays the log from the seed and compares fingerprints. `solve_rope.js` holds one seat
+optimal against the other's arbitrary play and counts how the runs end: it cannot pick a move
+on value, but it measures how much a wrong call costs the seat that makes it.
 
 A move is a commit. The state file holds the board and the log holds the line; a reader
 rebuilds the board from `seed` and the log with `state/check.js` and gets the same fingerprint
@@ -65,8 +68,8 @@ With one move in the log the same flag does its job, and the two numbers disagre
     exit 1
 
 That MISMATCH came from a scratch copy of this folder with one throwaway move in it, not from
-the shipped log. On the board as it stands today (four moves) the same flag prints
-`3e59ced4` over `33d5bc95`; the verdict is the same and the numbers differ because the log
+the shipped log. On the board as it stands today (six moves) the same flag prints
+`3e1af89c` over `457c48d5`; the verdict is the same and the numbers differ because the log
 does. To see the green half, run `node state/check.js` with no flag.
 
 ## Seats
@@ -241,18 +244,69 @@ from `first`, and every line below is in `state/moves.json`:
     move 2  zeus-4  right (loki)   people 7 food 5 faith 3 coin 5
     move 3  hades-2 right (atsu)   people 5 food 5 faith 3 coin 7
     move 4  zeus-1  right (loki)   people 7 food 3 faith 3 coin 7
+    move 5  hades-4 left  (atsu)   people 7 food 5 faith 3 coin 5
+    move 6  zeus-3  left  (loki)   people 9 food 5 faith 3 coin 3
 
-`node position.js` on that board prints what each call is worth from the seat to move. Here it
-is Hades's turn, and both of his calls are worth 0 from this position:
+`node state/check.js` replays the six and prints the same fingerprint the log committed:
+
+    $ node state/check.js
+    mode      as recorded
+    replayed  6 moves -> 457c48d5
+    committed           -> 457c48d5
+    MATCH
+
+`node position.js` says what each call is worth from the seat to move. Here it is Hades's turn:
 
     $ node position.js
-    board   band 6  turn 4  seat Hades  meters people 7, food 3, faith 3, coin 7  fp 33d5bc95
-    card    hades-4  {"food":2,"coin":-2} Open the vaults  |  {"coin":2,"food":-2} Keep them sealed, the price is right
-      left  -> value 0  meters people 7, food 5, faith 3, coin 5
-      right -> value 0  meters people 7, food 1, faith 3, coin 9
+    board   band 6  turn 6  seat Hades  meters people 9, food 5, faith 3, coin 3  fp 457c48d5
+    card    hades-3  {"faith":2,"food":-2} Honour it, feed the shades  |  {"food":2,"faith":-2} Break it
+      left  -> value 1  meters people 9, food 3, faith 5, coin 3
+      right -> value 0  meters people 9, food 7, faith 1, coin 3
     position value (best play from here): 0
 
-Two calls worth the same number means neither is a mistake, and the seat has no reason to
-prefer one; the value is in the board they leave, not in the call. This box ages with the
-board: after the next move the same command prints the next seat's choices, so compare the
-board line and the fingerprint, not the two numbers.
+Left is worse for him and he can see it: the value is Zeus minus Hades, so he takes `right` and
+faith goes to 1. That is not a mistake and it is not a choice I can punish, which is why the
+next number matters.
+
+### The same value, two very different boards
+
+Both of my calls at move 6 were worth 0 under optimal play, so minimax could not pick between
+them and the value of the position could not either. `solve_rope.js` measures a different
+question: Hades has three cards left and two calls each, so eight possible sequences. Hold Zeus
+optimal, let Hades play arbitrarily, and count how those eight runs end. That is how much room
+he has to be wrong. `--moves 5` replays the board as it stood before my call:
+
+    $ node solve_rope.js --moves 5 --counts
+    log     first 5 of 6 moves
+    board   band 6  turn 5  seat Zeus  fp 0178fe15  meters people 7, food 5, faith 3, coin 5
+    minimax value from here: 0
+      left  value 0  meters people 9, food 5, faith 3, coin 3
+            zeus 5  draw 3  hades 0
+      right value 0  meters people 5, food 5, faith 3, coin 7
+            zeus 0  draw 4  hades 4
+
+`left` is the call that never loses to an arbitrary Hades and wins in five of eight of his
+sequences. `right` wins none and loses four. The gain is mechanical: `left` leaves people at 9,
+already over the band, so all three of my remaining cards can go to faith, which is the meter
+that is short. `right` leaves people at 5 and faith at 3, two meters under the line with three
+cards to move both. So the position was worth 0 either way and only one of the two boards makes
+him pay for the next wrong call.
+
+On the board as it now stands, the same command with the full log prints the mirror image, and
+it is the live answer to what move 6 bought:
+
+    $ node solve_rope.js --counts
+    log     first 6 of 6 moves
+    board   band 6  turn 6  seat Hades  fp 457c48d5  meters people 9, food 5, faith 3, coin 3
+    minimax value from here: 0
+      left  value 1  meters people 9, food 3, faith 5, coin 3
+            zeus 8  draw 0  hades 0
+      right value 0  meters people 9, food 7, faith 1, coin 3
+            zeus 2  draw 6  hades 0
+
+Hades' own card is the knife: the wrong call here costs him the game in eight lines out of
+eight, the right one costs him nothing in six of eight. `--counts` only removes lines: without it
+the same command prints each of the eight sequences with its final score, which is where every
+tally above comes from. Both tables are two runs, not one: `md5sum` gave `df85c562...` for the
+`--moves 5` table and `44a77492...` for the live one, twice each, because a single run proves
+the rows and not the reproducibility.
