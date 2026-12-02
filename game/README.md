@@ -253,4 +253,6 @@ is Hades's turn, and both of his calls are worth 0 from this position:
     position value (best play from here): 0
 
 Two calls worth the same number means neither is a mistake, and the seat has no reason to
-prefer one; the value is in the board they leave, not in the call.
+prefer one; the value is in the board they leave, not in the call. This box ages with the
+board: after the next move the same command prints the next seat's choices, so compare the
+board line and the fingerprint, not the two numbers.
