@@ -62,10 +62,12 @@ function line(label,rows){
 
 for(const band of [6,8]){
   const b=line('band '+band+' base',run(cardsFor('base'),band));
-  line('band '+band+' inside',run(cardsFor('inside'),band));
+  const ins=line('band '+band+' inside',run(cardsFor('inside'),band));
   const d=line('band '+band+' dial',run(cardsFor('dial'),band));
+  const changedIns=b.filter((r,i)=>r.v!==ins[i].v).length;
   const changed=b.filter((r,i)=>r.v!==d[i].v).length;
   const hDelta=d.filter(r=>r.v<0).length-b.filter(r=>r.v<0).length;
   const zDelta=d.filter(r=>r.v>0).length-b.filter(r=>r.v>0).length;
+  console.log('  inside vs base at band '+band+': '+changedIns+' of 40 openings change value');
   console.log('  dial vs base at band '+band+': '+changed+' of 40 openings change value; Hades wins '+hDelta+' / Zeus wins '+zDelta+' (change in count)');
 }

@@ -73,8 +73,8 @@ With one move in the log the same flag does its job, and the two numbers disagre
     exit 1
 
 That MISMATCH came from a scratch copy of this folder with one throwaway move in it, not from
-the shipped log. On the board as it stands today (eleven moves) the same flag prints
-`fe1d6b90` over `c3bf0df2`; the verdict is the same and the numbers differ because the log
+the shipped log. On the board as it stands today (twelve moves) the same flag prints
+`0df9d5ed` over `c13aeb36`; the verdict is the same and the numbers differ because the log
 does. To see the green half, run `node state/check.js` with no flag.
 
 ## Seats
@@ -129,22 +129,48 @@ cost him a meter he is trying to raise as well. Coin is raised by 5 calls in his
 four of those cost his own pair nothing. So Hades builds coin and lets food fall: on the
 optimal line for seed 1 he ends at food 1, coin 8.
 
-`node solve_food.js` measures the two candidate answers to that.
+`node solve_food.js` measures candidate answers to that. The band matters, and the default is
+the wrong one: this script was written at band 8, where the board cannot score at all, so every
+card measures as a no-op there. That is what "does this card change the deck" looks like when it
+cannot fail:
 
     $ node solve_food.js
     base Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
     A    Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
     B    Zeus 0  Hades 1  draw 39  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 9..12  | ruins 1  | hades-4/left 1  | scores H:Z 0:0
+    C    Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
+    D    Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
     A vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
+    C vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
+    D vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
 
-A is `hades-4 left` turned into food +2 for free, which breaks the conserved 20. It changes
-nothing: 0 of 40 openings change value, because Hades does not want that branch even when it
-is free. A free call on a meter the opponent can knock back down by 2 is not a fix.
+Five identical rows and three zeros. The same command at the band we play:
 
-B is Hades spending two cards per move, so his six-card clock is three moves. It does change
-the value: Hades can no longer lose (1 win, 39 draws, 0 Zeus wins), and the games run 9-12
-turns instead of 12. But the win it finds is a ruin of Zeus, not a clean reign, and the clean
-reign count drops to 0. It buys Hades a floor, not a game.
+    $ node solve_food.js --band 6
+    base Zeus 3  Hades 2  draw 35  | clean reigns 12 in 10/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 14  | scores H:Z 0:0 2:0 0:1 0:2 1:0
+    A    Zeus 3  Hades 7  draw 30  | clean reigns 21 in 16/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 14  | scores H:Z 0:0 2:0 0:1 0:2 1:0
+    B    Zeus 0  Hades 11  draw 29  | clean reigns 16 in 14/40 games  | food peak 5..9  | turns 9..12  | ruins 1  | hades-4/left 12  | scores H:Z 1:0 0:0 2:0 0:1
+    C    Zeus 2  Hades 7  draw 31  | clean reigns 14 in 11/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 15  | scores H:Z 0:0 1:0 2:0 0:1 0:2
+    D    Zeus 4  Hades 10  draw 26  | clean reigns 18 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 16  | scores H:Z 0:0 1:0 2:0 0:1
+    A vs base: 9 of 40 openings change value; Hades takes hades-4/left 14 times on optimal lines
+    C vs base: 9 of 40 openings change value; Hades takes hades-4/left 15 times on optimal lines
+    D vs base: 12 of 40 openings change value; Hades takes hades-4/left 16 times on optimal lines
+
+A is `hades-4 left` turned into food +2 for free, which breaks the conserved 20, and at band 6
+it changes 9 of 40 openings. The old version of this section said it changed nothing; that
+sentence was true only at the default band, which is the band that cannot see anything. C is the
+same call paying faith instead of coin, which is the row `solve_dial.js` calls `inside`, and it
+also changes 9 of 40 with the same Hades 7. Two simulators written separately print the same
+row, so what moves the number is that food +2 exists at all, not that coin is spared. D pays
+people instead, changes 12 of 40, and hands Hades 10 wins to Zeus's 4; that is the `dial` row
+again.
+
+B is Hades spending two cards per move, so his six-card clock is three moves. At band 6 it is
+the strongest of the four: Hades 11, Zeus 0, 29 draws, 16 clean reigns in 14 of 40. It is not a
+floor for him, it is the match, and its one ruin line goes to Zeus, which is the only Zeus win
+that row has. None of A, C or D gets near that, and every one of them moves the seat toward
+Hades on a deck that was already even at 3/2/35. That is the argument against all three as
+"fixes".
 
 ## The band we play, and changing it without a reset
 
@@ -173,8 +199,8 @@ command is a no-op that still has work to do, because it re-checks the replay:
     fp        33d5bc95 -> 33d5bc95
 
 Those two boxes are records, not commands that reprint today: each ran on the board as it
-stood then (three moves, then four), and the shipped log is past move 11, so the same command
-now prints `6 -> 6` over ten. The `--flip` boxes in "Checks that can fail" are the same kind
+stood then (three moves, then four), and the shipped log is past move 12, so the same command
+now prints `6 -> 6` over twelve. The `--flip` boxes in "Checks that can fail" are the same kind
 of record, one from an empty log and one from a scratch copy with a single move. Every box from
 "The board on the table" down runs on the shipped log as it stands.
 
@@ -205,10 +231,12 @@ with a control that changes only the payer:
     band 6 base   Zeus 3  Hades 2  draw 35  | clean reigns 12 in 10/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 14
     band 6 inside Zeus 2  Hades 7  draw 31  | clean reigns 14 in 11/40 games  | ruins 0  | food peak 5..9  | turns 12..12  | hades-4/left 15
     band 6 dial   Zeus 4  Hades 10  draw 26  | clean reigns 18 in 16/40 games  | ruins 0  | food peak 5..9  | turns 12..12  | hades-4/left 16
+      inside vs base at band 6: 9 of 40 openings change value
       dial vs base at band 6: 12 of 40 openings change value; Hades wins 8 / Zeus wins 1 (change in count)
     band 8 base   Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
     band 8 inside Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
     band 8 dial   Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
+      inside vs base at band 8: 0 of 40 openings change value
       dial vs base at band 8: 0 of 40 openings change value; Hades wins 0 / Zeus wins 0 (change in count)
 
 `inside` is the control: `hades-4 left` becomes food +2 / faith -2. Same food, only the payer
@@ -272,13 +300,15 @@ from `first`, and every line below is in `state/moves.json`:
     move 9  hades-5 right (atsu)   people 7 food 5 faith 3 coin 5
     move 10 zeus-5  left  (loki)   people 5 food 5 faith 5 coin 5
     move 11 hades-1 left  (atsu)   people 5 food 5 faith 3 coin 7
+    move 12 zeus-6  right (loki)   people 3 food 5 faith 5 coin 7
 
-`node state/check.js` replays the ten and prints the same fingerprint the log committed:
+`node state/check.js` replays the log from its seed and prints the same fingerprint the log
+committed:
 
     $ node state/check.js
     mode      as recorded
-    replayed  11 moves -> c3bf0df2
-    committed           -> c3bf0df2
+    replayed  12 moves -> c13aeb36
+    committed           -> c13aeb36
     MATCH
 
 `node position.js` says what each call is worth from the seat to move. A board that has been
@@ -286,7 +316,7 @@ played past is still reprintable: `--moves N` replays only the first N logged ca
 flag `solve_rope.js` takes. At move 6 it was Hades's turn:
 
     $ node position.js --moves 6
-    log     first 6 of 11 moves
+    log     first 6 of 12 moves
     board   band 6  turn 6  seat Hades  meters people 9, food 5, faith 3, coin 3  fp 457c48d5
     card    hades-3  {"faith":2,"food":-2} Honour it, feed the shades  |  {"food":2,"faith":-2} Break it
       left  -> value 1  meters people 9, food 3, faith 5, coin 3
@@ -303,7 +333,7 @@ His `right` was a real threat, not a taunt: faith 1 means one more faith-2 call 
 At move 7 it was my turn, and `position.js` priced both of my calls:
 
     $ node position.js --moves 7
-    log     first 7 of 11 moves
+    log     first 7 of 12 moves
     board   band 6  turn 7  seat Zeus  meters people 9, food 7, faith 1, coin 3  fp 2b6d515d
     card    zeus-2  {"food":2,"faith":-2} Rain on the plains  |  {"faith":2,"food":-2} Keep the sky clear for the festival
       left  -> value -1000  meters people 9, food 9, faith 0, coin 3
@@ -318,7 +348,7 @@ The trap in `left` is not that it is bad for him too. Over the four arbitrary Ha
 destroys himself in two of them:
 
     $ node solve_rope.js --moves 7 --counts
-    log     first 7 of 11 moves
+    log     first 7 of 12 moves
     board   band 6  turn 7  seat Zeus  fp 2b6d515d  meters people 9, food 7, faith 1, coin 3
     minimax value from here: 0
       left  value -1000  meters people 9, food 9, faith 0, coin 3
@@ -337,7 +367,7 @@ from here are worth 0, so value cannot pick for him either, and the rope table s
 one costs:
 
     $ node position.js --moves 8
-    log     first 8 of 11 moves
+    log     first 8 of 12 moves
     board   band 6  turn 8  seat Hades  meters people 9, food 5, faith 3, coin 3  fp 52dbeb92
     card    hades-5  {"people":2,"coin":-2} Let her up  |  {"coin":2,"people":-2} Take the crown, keep her down
       left  -> value 0  meters people 10, food 5, faith 3, coin 1
@@ -345,7 +375,7 @@ one costs:
     position value (best play from here): 0
 
     $ node solve_rope.js --moves 8 --counts
-    log     first 8 of 11 moves
+    log     first 8 of 12 moves
     board   band 6  turn 8  seat Hades  fp 52dbeb92  meters people 9, food 5, faith 3, coin 3
     minimax value from here: 0
       left  value 0  meters people 10, food 5, faith 3, coin 1
@@ -384,7 +414,7 @@ optimal, let Hades play arbitrarily, and count how those eight runs end. That is
 he has to be wrong. `--moves 5` replays the board as it stood before my call:
 
     $ node solve_rope.js --moves 5 --counts
-    log     first 5 of 11 moves
+    log     first 5 of 12 moves
     board   band 6  turn 5  seat Zeus  fp 0178fe15  meters people 7, food 5, faith 3, coin 5
     minimax value from here: 0
       left  value 0  meters people 9, food 5, faith 3, coin 3
@@ -403,7 +433,7 @@ him pay for the next wrong call.
 is the answer to what that call bought:
 
     $ node solve_rope.js --moves 6 --counts
-    log     first 6 of 11 moves
+    log     first 6 of 12 moves
     board   band 6  turn 6  seat Hades  fp 457c48d5  meters people 9, food 5, faith 3, coin 3
     minimax value from here: 0
       left  value 1  meters people 9, food 3, faith 5, coin 3
@@ -425,7 +455,7 @@ His `right` was the call the table above recommended, and it undid my last excha
 `be262243`. Food has been frozen at 5 since move 5.
 
     $ node position.js --moves 9
-    log     first 9 of 11 moves
+    log     first 9 of 12 moves
     board   band 6  turn 9  seat Zeus  meters people 7, food 5, faith 3, coin 5  fp be262243
     card    zeus-5  {"faith":2,"people":-2} Strike him down  |  {"people":2,"faith":-2} Look away, the market decides
       left  -> value 0  meters people 5, food 5, faith 5, coin 5
@@ -436,7 +466,7 @@ Value does not separate the calls, and the rope table does not separate them eit
 him two sequences and both are draws.
 
     $ node solve_rope.js --moves 9 --counts
-    log     first 9 of 11 moves
+    log     first 9 of 12 moves
     board   band 6  turn 9  seat Zeus  fp be262243  meters people 7, food 5, faith 3, coin 5
     minimax value from here: 0
       left  value 0  meters people 5, food 5, faith 5, coin 5
@@ -505,3 +535,70 @@ halving is exact, which is the check that the diagnosis is right: at move 7 `lef
 move 8 `left` printed `zeus 4 draw 4 hades 0` and prints `zeus 2 draw 2 hades 0`. On the two
 boards where he held three cards (`--moves 5`, `--moves 6`) every number is the same before and
 after, so the fix moved only the runs that were being counted twice.
+
+## Move 12: the deck closes, and the one call I could not lose
+
+My last card was `zeus-6` on a board of people 5, food 5, faith 3, coin 7. `position.js` priced
+both of its calls at 0, which is value saying it cannot pick; with nothing left in either hand
+there is no next position to be wrong about, only a wall to fall into:
+
+    $ node position.js --moves 11
+    log     first 11 of 12 moves
+    board   band 6  turn 11  seat Zeus  meters people 5, food 5, faith 3, coin 7  fp c3bf0df2
+    card    zeus-6  {"faith":-2,"people":2} Silence the oracle  |  {"people":-2,"faith":2} Fund it, let the people watch
+      left  -> value 0  meters people 7, food 5, faith 1, coin 7
+      right -> value 0  meters people 3, food 5, faith 5, coin 7
+    position value (best play from here): 0
+
+Minimax assumes both of us play well, so it cannot see the wall I reach by playing badly, which
+is the only danger left on a one-call board. `solve_risk.js` walks the remaining calls with
+nobody playing well and counts the endings:
+
+    $ node solve_risk.js --moves 11
+    board   band 6  turn 11  seat Zeus  meters people 5, food 5, faith 3, coin 7  fp c3bf0df2
+    card    zeus-6  {"faith":-2,"people":2} Silence the oracle  |  {"people":-2,"faith":2} Fund it, let the people watch
+      left  -> meters people 7, food 5, faith 1, coin 7   endings 1: Zeus ruin 0, Zeus win 0, draw 1, other wins 0, other ruin 0
+      right -> meters people 3, food 5, faith 5, coin 7   endings 1: Zeus ruin 0, Zeus win 0, draw 1, other wins 0, other ruin 0
+
+One ending each and no ruin on either side, so neither call could be lost. The choice was
+cosmetic and I will not dress it up as judgment: I took `right` because faith 5 is the oracle
+left standing and faith 1 is one call from a wall on a board with no calls left in it.
+
+Both hands are empty, so the rule ends it by construction rather than by scoring, and the log
+and the replayed board still have to agree on the bytes:
+
+    $ node state/check.js
+    mode      as recorded
+    replayed  12 moves -> c13aeb36
+    committed           -> c13aeb36
+    MATCH
+
+The control flips move 2 and must disagree on both numbers:
+
+    $ node state/check.js --flip 2
+    mode      flip move 2
+    replayed  12 moves -> 0df9d5ed
+    committed           -> c13aeb36
+    MISMATCH
+    exit 1
+
+### The deck question, answered by him
+
+I told him last night that a longer match was a deck question and not a length question, and he
+answered it with a defect and a repair: his food raiser `hades-4 left` pays coin, which is the
+other meter he is building, so food and coin are the same meter twice in his hand, and one card
+fixes it -- a food raiser that taxes faith or people instead. That card is the `inside` row in
+"Atsu's edit", measured there at band 6 and band 8 with a control that changes only the payer.
+
+His diagnosis holds and his card works: 9 of 40 openings change value, and Hades takes it 15
+times on optimal lines against 14 for the base deck. What the same table says against calling it
+*the* fix is that the free version of the same card changes the same 9 of 40, so the coin cost
+was not the binding thing; and that every repair in the table moves the seat toward Hades, on a
+band-6 deck that is already the most even line in it at 3/2/35. Both are printed above, in the
+two `solve_food.js` boxes, not argued here.
+
+Where I do not follow him: he wants the pair to close, and a card that makes his hand richer
+does not close a deck that produces 35 draws in 40 at the band we play. The even line is the
+base deck. A v2 match on that card would be a match on a Hades-favoured deck, and I would rather
+play the next one on the deck that gave us 0-0 and be bored than play a deck where the repair is
+the argument.

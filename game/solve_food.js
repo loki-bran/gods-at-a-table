@@ -1,13 +1,22 @@
-// The two candidate answers to the food dump stat, measured over the same 40 openings.
+// The candidate answers to the food dump stat, measured over the same 40 openings.
 //   A  make hades-4 left (food +2, coin -2) into food +2 for free. Breaks the conserved 20.
 //   B  Hades plays two cards per move, so his six-card clock is three moves.
-// Prints the rows the README quotes, plus how often Hades takes the branch A rewrites.
+//   C  the same card spending faith instead of coin. This is the row solve_dial.js calls
+//      `inside`; two separate simulators print the same 9 of 40 at band 6, which is the check.
+//   D  the same card spending people (solve_dial.js's `dial` row).
+// --band defaults to 8, the band the food test was written at. That default is a trap for
+// anyone asking "does this card change the deck": at band 8 nothing wins, so every card
+// measures as a no-op. The card test belongs at --band 6, where the match was played.
 const e=require('./engine.js'), base=require('./cards.json');
+const args=process.argv.slice(2), bi=args.indexOf('--band');
+const BAND=bi>=0?+(args[bi+1]):8;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 function cardsFor(mode){
   const c=clone(base);
   if(mode==='A') c.find(x=>x.id==='hades-4').left.fx={food:2};
+  if(mode==='C') c.find(x=>x.id==='hades-4').left.fx={food:2,faith:-2};
+  if(mode==='D') c.find(x=>x.id==='hades-4').left.fx={food:2,people:-2};
   return c;
 }
 function run(mode){
@@ -26,7 +35,7 @@ function run(mode){
   const rows=[];
   for(let seed=1;seed<=40;seed++){
     memo.clear();
-    const st=e.init(seed*7919,cards,null,{band:8, passOver:dbl});
+    const st=e.init(seed*7919,cards,null,{band:BAND, passOver:dbl});
     const v=value(st);
     let cur=st, ev={}, foodPeak=5;
     while(!cur.over){
@@ -68,7 +77,10 @@ function row(label,rows){
   console.log(label.padEnd(4),"Zeus "+z+"  Hades "+h+"  draw "+d+"  | clean reigns "+clean+" in "+gamesClean+"/40 games  | food peak "+fp+"  | turns "+turns+"  | ruins "+ruins+"  | hades-4/left "+h4l+"  | scores H:Z "+scores);
   return {z,h,d,clean,gamesClean,fp,turns,h4l,ruins};
 }
-const baseR=run('base'), a=run('A'), b=run('B');
-const rb=row('base',baseR); const ra=row('A',a); const rbb=row('B',b);
-const diffs=baseR.filter((r,i)=>r.v!==a[i].v).length;
-console.log("A vs base: "+diffs+" of 40 openings change value; Hades takes hades-4/left "+ra.h4l+" times on optimal lines");
+const baseR=run('base'), a=run('A'), b=run('B'), c=run('C'), d=run('D');
+row('base',baseR); const ra=row('A',a); row('B',b); row('C',c); row('D',d);
+for(const [n,rs] of [['A',a],['C',c],['D',d]]){
+  const diff=baseR.filter((r,i)=>r.v!==rs[i].v).length;
+  const h4l=rs.reduce((t,r)=>t+(r.branch['hades-4/left']||0),0);
+  console.log(n+" vs base: "+diff+" of 40 openings change value; Hades takes hades-4/left "+h4l+" times on optimal lines");
+}

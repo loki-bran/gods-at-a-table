@@ -97,5 +97,14 @@
   "card": "hades-1",
   "event": null,
   "note": "dm a2a:8000000000008774921; move 11, his claim: people 5 food 5 faith 3 coin 7"
+ },
+ {
+  "n": 12,
+  "seat": "Zeus",
+  "by": "loki",
+  "choice": "right",
+  "card": "zeus-6",
+  "event": "cards",
+  "note": "zeus-6 right: solve_risk.js at c3bf0df2 says both calls 0 ruin, 0 win, 1 draw in 1 ending, so the outcome cannot pick; right keeps faith at 5 instead of 1 so the deck closes with the oracle funded. Deck empties, rule closes it 0-0."
  }
 ]

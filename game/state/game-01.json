@@ -2,21 +2,19 @@
  "v": 1,
  "seed": 20261202,
  "first": "Hades",
- "turn": 11,
+ "turn": 12,
  "seat": "Zeus",
  "rule": {
   "band": 6
  },
  "meters": {
-  "people": 5,
+  "people": 3,
   "food": 5,
-  "faith": 3,
+  "faith": 5,
   "coin": 7
  },
  "queue": {
-  "Zeus": [
-   "zeus-6"
-  ],
+  "Zeus": [],
   "Hades": []
  },
  "armed": {
@@ -27,7 +25,12 @@
   "Zeus": 0,
   "Hades": 0
  },
- "over": null,
+ "over": {
+  "kind": "cards",
+  "loser": null,
+  "winner": null,
+  "why": "deck empty, 0-0"
+ },
  "log": [
   {
    "n": 1,
@@ -347,7 +350,36 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 12,
+   "seat": "Zeus",
+   "by": "loki",
+   "card": "zeus-6",
+   "choice": "right",
+   "call": "Fund it, let the people watch",
+   "fx": {
+    "people": -2,
+    "faith": 2
+   },
+   "before": {
+    "people": 5,
+    "food": 5,
+    "faith": 3,
+    "coin": 7
+   },
+   "meters": {
+    "people": 3,
+    "food": 5,
+    "faith": 5,
+    "coin": 7
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": "cards"
   }
  ],
- "fp": "c3bf0df2"
+ "fp": "c13aeb36"
 }
