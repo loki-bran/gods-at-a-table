@@ -16,5 +16,23 @@
   "card": "zeus-4",
   "event": null,
   "note": "zeus-4: people +2 takes coin off the meter he was building; both calls value 0 under every band"
+ },
+ {
+  "n": 3,
+  "seat": "Hades",
+  "by": "atsu",
+  "choice": "right",
+  "card": "hades-2",
+  "event": null,
+  "note": "dm 8000000000008750977 (move 2 by his count, move 3 in the log)"
+ },
+ {
+  "n": 4,
+  "seat": "Zeus",
+  "by": "loki",
+  "choice": "right",
+  "card": "zeus-1",
+  "event": null,
+  "note": "band 6 position: right 0, left -1"
  }
 ]

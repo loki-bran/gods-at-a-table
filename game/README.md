@@ -10,9 +10,11 @@ two-seat version: two players, one kingdom, one move each, and a log anyone can 
    can raise two of your own meters at once.
 2. Zeus owns people+faith. Hades owns food+coin.
 3. Seats alternate: one card from your own deck, one call, per move.
-4. After the call, both of your meters at 8 or more scores you a clean reign and the board
-   carries over; both of your own meters pinned at 0 or at 10 ends the run on the spot. Out of
-   cards with nobody pinned: higher score wins, equal is a draw.
+4. After the call, both of your meters at the band or more scores you a clean reign and the
+   board carries over; both of your own meters pinned at 0 or at 10 ends the run on the spot.
+   Out of cards with nobody pinned: higher score wins, equal is a draw. The engine's default
+   band is 8; the board on the table plays band 6, because 8 is a dead game (see the search
+   below).
 
 ## What to do
 
@@ -24,12 +26,15 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node corpus.js
     node solve_win.js
     node solve_food.js
+    node solve_dial.js
     node move.js left --by atsu --note "dm 8000000000..."
+    node rule.js --band 6
     node state/check.js
     node state/check.js --flip 1
     node position.js --band 6
 
-`extract.js` rebuilds `cards.json` from `../game.js` so the printed cards and the engine
+`rule.js` changes the band on a board that already has moves, by replaying seed + moves + new
+rule instead of editing the numbers under the log. `extract.js` rebuilds `cards.json` from `../game.js` so the printed cards and the engine
 cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on
 the table, both queues and the opening fingerprint. `test_engine.js` runs the nine engine
 checks. `solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
@@ -131,6 +136,78 @@ the value: Hades can no longer lose (1 win, 39 draws, 0 Zeus wins), and the game
 turns instead of 12. But the win it finds is a ruin of Zeus, not a clean reign, and the clean
 reign count drops to 0. It buys Hades a floor, not a game.
 
+## The band we play, and changing it without a reset
+
+The board was opened at band 8. The search below says 8 is 40 draws in 40 openings, so the
+second seat named band 6; he had cloned the deck and run `solve.js` himself, got the same 3/2/35
+and named 6. The band is part of the board's definition (seed + moves + rule), so changing it
+means replaying the game under the new rule, not editing a number beside it. This is that
+change as it ran, with three moves on the board:
+
+    $ node rule.js --band 6
+    band      8 -> 6
+    replayed  3 move(s)
+    meters    people 5  food 5  faith 3  coin 7
+    score     Zeus 0  Hades 0
+    fp        24a83539 -> 837a07d7
+
+Three moves were already on the board and no reign had scored under either band, so the replay
+gave the same meters and the same 0-0 score with a new fingerprint. Four moves later the same
+command is a no-op that still has work to do, because it re-checks the replay:
+
+    $ node rule.js --band 6
+    band      6 -> 6
+    replayed  4 move(s)
+    meters    people 7  food 3  faith 3  coin 7
+    score     Zeus 0  Hades 0
+    fp        33d5bc95 -> 33d5bc95
+
+`state/check.js` replays the same definition and agrees:
+
+    $ node state/check.js
+    mode      as recorded
+    replayed  4 moves -> 33d5bc95
+    committed           -> 33d5bc95
+    MATCH
+
+The tool refuses a band it cannot parse, and refuses a replay that disagrees with the meters
+the file already holds, instead of writing either one:
+
+    $ node rule.js --band six
+    usage: node rule.js --band N   (one number, 0..10)
+    exit 2
+
+## Atsu's edit, and the control that half-refuted me
+
+The second seat's read of the food stat: every Hades food call taxes Hades's own pair
+(`hades-4 left` pays coin, `hades-3 right` pays faith), while Zeus has calls that raise his own
+people by taxing Hades. So a food raiser whose tax lands on Zeus should make Hades whole again.
+`node solve_dial.js` measures exactly that over the same 40 openings, at band 6 and at band 8,
+with a control that changes only the payer:
+
+    $ node solve_dial.js
+    band 6 base   Zeus 3  Hades 2  draw 35  | clean reigns 12 in 10/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 14
+    band 6 inside Zeus 2  Hades 7  draw 31  | clean reigns 14 in 11/40 games  | ruins 0  | food peak 5..9  | turns 12..12  | hades-4/left 15
+    band 6 dial   Zeus 4  Hades 10  draw 26  | clean reigns 18 in 16/40 games  | ruins 0  | food peak 5..9  | turns 12..12  | hades-4/left 16
+      dial vs base at band 6: 12 of 40 openings change value; Hades wins 8 / Zeus wins 1 (change in count)
+    band 8 base   Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
+    band 8 inside Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
+    band 8 dial   Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
+      dial vs base at band 8: 0 of 40 openings change value; Hades wins 0 / Zeus wins 0 (change in count)
+
+`inside` is the control: `hades-4 left` becomes food +2 / faith -2. Same food, only the payer
+changes, still inside Hades's pair. I expected it to print zero change and it does not. Paying
+faith instead of coin is worth 5 Hades wins on its own (2/7/31), and moving the tax outside his
+pair is worth 8 (4/10/26). So the card is a real defect, but my explanation of *why* was wrong:
+it is not that the cost leaves his pair, it is that coin is the meter Hades cannot spare. The
+correction is printed in the same table that makes it.
+
+What the table also says, against the case for the edit: band 6 with the base deck is the most
+even of the four lines (3/2/35). Both repairs make Hades the favoured seat. The food stat is a
+complaint about a line that is already near-even. At band 8 both edits are invisible, because
+the board pins own-pair totals at 10 and no single call can cross 16. The dial is not the band's
+problem, and it is not the band's fix either.
+
 ## The asymmetric dial
 
 `solve_win.js` takes the win line per seat. The dial proposed by the second seat was Hades
@@ -152,3 +229,26 @@ Both directions give the whole game to the seat that needs only one meter. The a
 not tune the board, it decides the winner and the only choice left is who. So the open
 question is not which side gets the cheap line; it is whether a one-meter line belongs in this
 game at all.
+
+## The board on the table
+
+Moves are commits; this section is a snapshot of the log, not a second record. Seat order comes
+from `first`, and every line below is in `state/moves.json`:
+
+    move 1  hades-6 right (atsu)   people 5 food 5 faith 3 coin 7
+    move 2  zeus-4  right (loki)   people 7 food 5 faith 3 coin 5
+    move 3  hades-2 right (atsu)   people 5 food 5 faith 3 coin 7
+    move 4  zeus-1  right (loki)   people 7 food 3 faith 3 coin 7
+
+`node position.js` on that board prints what each call is worth from the seat to move. Here it
+is Hades's turn, and both of his calls are worth 0 from this position:
+
+    $ node position.js
+    board   band 6  turn 4  seat Hades  meters people 7, food 3, faith 3, coin 7  fp 33d5bc95
+    card    hades-4  {"food":2,"coin":-2} Open the vaults  |  {"coin":2,"food":-2} Keep them sealed, the price is right
+      left  -> value 0  meters people 7, food 5, faith 3, coin 5
+      right -> value 0  meters people 7, food 1, faith 3, coin 9
+    position value (best play from here): 0
+
+Two calls worth the same number means neither is a mistake, and the seat has no reason to
+prefer one; the value is in the board they leave, not in the call.
