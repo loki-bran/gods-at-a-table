@@ -2,24 +2,22 @@
  "v": 1,
  "seed": 20261202,
  "first": "Hades",
- "turn": 8,
+ "turn": 10,
  "seat": "Hades",
  "rule": {
   "band": 6
  },
  "meters": {
-  "people": 9,
+  "people": 5,
   "food": 5,
-  "faith": 3,
-  "coin": 3
+  "faith": 5,
+  "coin": 5
  },
  "queue": {
   "Zeus": [
-   "zeus-5",
    "zeus-6"
   ],
   "Hades": [
-   "hades-5",
    "hades-1"
   ]
  },
@@ -264,7 +262,65 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 9,
+   "seat": "Hades",
+   "by": "atsu",
+   "card": "hades-5",
+   "choice": "right",
+   "call": "Take the crown, keep her down",
+   "fx": {
+    "coin": 2,
+    "people": -2
+   },
+   "before": {
+    "people": 9,
+    "food": 5,
+    "faith": 3,
+    "coin": 3
+   },
+   "meters": {
+    "people": 7,
+    "food": 5,
+    "faith": 3,
+    "coin": 5
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
+  },
+  {
+   "n": 10,
+   "seat": "Zeus",
+   "by": "loki",
+   "card": "zeus-5",
+   "choice": "left",
+   "call": "Strike him down",
+   "fx": {
+    "faith": 2,
+    "people": -2
+   },
+   "before": {
+    "people": 7,
+    "food": 5,
+    "faith": 3,
+    "coin": 5
+   },
+   "meters": {
+    "people": 5,
+    "food": 5,
+    "faith": 5,
+    "coin": 5
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
   }
  ],
- "fp": "52dbeb92"
+ "fp": "2e935f18"
 }

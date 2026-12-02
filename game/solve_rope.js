@@ -1,8 +1,9 @@
 // How much rope does the losing seat actually get?
 // Both of Zeus's calls on the live board are worth 0 under optimal play, so the
 // minimax number cannot pick between them. This counts, for each of his calls,
-// what happens if Zeus plays optimally afterwards and Hades plays ARBITRARILY:
-// Hades has 3 cards left, 2 calls each, so 8 sequences. Each sequence is scored.
+// what happens if Zeus plays optimally afterwards and Hades plays ARBITRARILY.
+// The sequence count is 2^(cards Hades still holds): on the board where this was written he
+// held 3 cards, so 8. Every sequence is scored.
 // A call that draws against all 8 gives Hades no free square; a call that hands
 // Zeus a win in k of 8 is a call that survives k of Hades' mistakes.
 //
@@ -55,12 +56,15 @@ console.log("log     first "+upto+" of "+moves.length+" moves");
 console.log("board   band "+band+"  turn "+live.turn+"  seat "+live.seat+"  fp "+live.fp+
   "  meters "+e.METERS.map(m=>m+" "+live.meters[m]).join(', '));
 console.log("minimax value from here: "+value(live));
+// His decision count is how many cards he still holds, not a fixed 3: a board with one card
+// left has two sequences, and asking for eight would repeat the same run eight times.
+const k=live.queue.Hades.length, seqs=1<<k;
 for(const ch of ['left','right']){
   const nx=e.move(live,ch,cards,'loki');
   const tally={zeus:0,hades:0,draw:0,ruinZeus:0,ruinHades:0};
   const rows=[];
-  for(let mask=0;mask<8;mask++){
-    const hs=[0,1,2].map(k=>((mask>>k)&1)?'right':'left');
+  for(let mask=0;mask<seqs;mask++){
+    const hs=Array.from({length:k},(_,j)=>((mask>>j)&1)?'right':'left');
     const r=run(nx,hs);
     if(r.ruin==='ZEUS RUIN') tally.ruinZeus++; else if(r.ruin==='HADES RUIN') tally.ruinHades++;
     else if(r.zs>r.hs) tally.zeus++; else if(r.hs>r.zs) tally.hades++; else tally.draw++;

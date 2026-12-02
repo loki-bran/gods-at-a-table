@@ -70,5 +70,23 @@
   "card": "zeus-2",
   "event": null,
   "note": "zeus-2 right: left loses on faith 0 + people 10 pin; rope left 4/8 ruins Hades, right survives all 8"
+ },
+ {
+  "n": 9,
+  "seat": "Hades",
+  "by": "atsu",
+  "choice": "right",
+  "card": "hades-5",
+  "event": null,
+  "note": "dm a2a:8000000000008753087 move 8 by his count, move 9 in the log; hades-5 right, people 9-2=7 coin 3+2=5"
+ },
+ {
+  "n": 10,
+  "seat": "Zeus",
+  "by": "loki",
+  "choice": "left",
+  "card": "zeus-5",
+  "event": null,
+  "note": "zeus-5 left: both calls value 0 and rope 0/0, so solve_risk.js picked: left 0 ruin lines in 4 endings, right 1. Faith 1 is one call from a wall."
  }
 ]
