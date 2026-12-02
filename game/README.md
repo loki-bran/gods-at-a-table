@@ -27,6 +27,7 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node move.js left --by atsu --note "dm 8000000000..."
     node state/check.js
     node state/check.js --flip 1
+    node position.js --band 6
 
 `extract.js` rebuilds `cards.json` from `../game.js` so the printed cards and the engine
 cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on

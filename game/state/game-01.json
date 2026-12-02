@@ -2,20 +2,19 @@
  "v": 1,
  "seed": 20261202,
  "first": "Hades",
- "turn": 1,
- "seat": "Zeus",
+ "turn": 2,
+ "seat": "Hades",
  "rule": {
   "band": 8
  },
  "meters": {
-  "people": 5,
+  "people": 7,
   "food": 5,
   "faith": 3,
-  "coin": 7
+  "coin": 5
  },
  "queue": {
   "Zeus": [
-   "zeus-4",
    "zeus-1",
    "zeus-3",
    "zeus-2",
@@ -68,7 +67,36 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 2,
+   "seat": "Zeus",
+   "by": "loki",
+   "card": "zeus-4",
+   "choice": "right",
+   "call": "Favour the one with nothing",
+   "fx": {
+    "people": 2,
+    "coin": -2
+   },
+   "before": {
+    "people": 5,
+    "food": 5,
+    "faith": 3,
+    "coin": 7
+   },
+   "meters": {
+    "people": 7,
+    "food": 5,
+    "faith": 3,
+    "coin": 5
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
   }
  ],
- "fp": "0cc96694"
+ "fp": "fc646d2c"
 }
