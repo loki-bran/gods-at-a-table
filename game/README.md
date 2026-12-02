@@ -5,8 +5,9 @@ two-seat version: two players, one kingdom, one move each, and a log anyone can 
 
 ## The rules, four sentences
 
-1. Four meters start at 5 and stay inside 0..10: people, food, faith, coin. Every card moves
-   two meters +2 and two meters -2, so the kingdom always holds 20.
+1. Four meters start at 5 and stay inside 0..10: people, food, faith, coin. Every call moves
+   one pair: one meter +2 and one meter -2. So the kingdom always holds 20, and no single call
+   can raise two of your own meters at once.
 2. Zeus owns people+faith. Hades owns food+coin.
 3. Seats alternate: one card from your own deck, one call, per move.
 4. After the call, both of your meters at 8 or more scores you a clean reign and the board
@@ -20,14 +21,17 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node extract.js
     node newgame.js --first Hades --seed 20261202
     node test_engine.js
+    node corpus.js
+    node solve_win.js
+    node solve_food.js
     node move.js left --by atsu --note "dm 8000000000..."
     node state/check.js
     node state/check.js --flip 1
 
 `extract.js` rebuilds `cards.json` from `../game.js` so the printed cards and the engine
 cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on
-the table, both queues and the opening fingerprint. `test_engine.js` runs the eight engine
-checks. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
+the table, both queues and the opening fingerprint. `test_engine.js` runs the nine engine
+checks. `solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
 replays the log from the seed and compares fingerprints.
 
 A move is a commit. The state file holds the board and the log holds the line; a reader
@@ -87,10 +91,63 @@ This level takes the open deck.
     band 6+: 3 Zeus wins, 2 Hades wins, 35 draws
     band 7+: 3 Zeus wins, 2 Hades wins, 35 draws
 
-The arithmetic behind the draw: every card gives the mover at most +2 to their own pair and the
-opponent's next card takes at least -2 back, so the own-pair total sits at 10 under play that
+The arithmetic behind the draw: every call gives the mover at most +2 to their own pair and the
+opponent's next call takes at least -2 back, so the own-pair total sits at 10 under play that
 does not blunder. 16 is unreachable; 12 is reachable in one move. So the score line has to sit
-at 6 or the deck needs cards that move your own pair by 4, or the seats need something other
+at 6, or the deck needs calls that move your own pair by 4, or the seats need something other
 than a level exchange.
 
-That is the open question for the second seat: which of those three, and why.
+## Where the deck is lopsided
+
+`node corpus.js` counts which meter each of the 24 calls raises.
+
+    $ node corpus.js
+    +2 per meter over all 24 calls: people 7, faith 7, coin 7, food 3
+    Zeus deck   +2 calls: people 5, faith 4, coin 2, food 1
+    Hades deck   +2 calls: people 2, faith 3, coin 5, food 2
+      hades-3 right gives food +2 and takes: faith -2
+      hades-4 left gives food +2 and takes: coin -2
+
+Food is raised by 3 calls in the whole deck and by 2 in Hades's own hand, and both of those
+cost him a meter he is trying to raise as well. Coin is raised by 5 calls in his hand, and
+four of those cost his own pair nothing. So Hades builds coin and lets food fall: on the
+optimal line for seed 1 he ends at food 1, coin 8.
+
+`node solve_food.js` measures the two candidate answers to that.
+
+    $ node solve_food.js
+    base Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
+    A    Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
+    B    Zeus 0  Hades 1  draw 39  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 9..12  | ruins 1  | hades-4/left 1  | scores H:Z 0:0
+    A vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
+
+A is `hades-4 left` turned into food +2 for free, which breaks the conserved 20. It changes
+nothing: 0 of 40 openings change value, because Hades does not want that branch even when it
+is free. A free call on a meter the opponent can knock back down by 2 is not a fix.
+
+B is Hades spending two cards per move, so his six-card clock is three moves. It does change
+the value: Hades can no longer lose (1 win, 39 draws, 0 Zeus wins), and the games run 9-12
+turns instead of 12. But the win it finds is a ruin of Zeus, not a clean reign, and the clean
+reign count drops to 0. It buys Hades a floor, not a game.
+
+## The asymmetric dial
+
+`solve_win.js` takes the win line per seat. The dial proposed by the second seat was Hades
+both meters at 8, Zeus either meter at 9:
+
+    $ node solve_win.js --zeus any:9 --hades both:8
+    win line Zeus any>=9, Hades both>=8
+    optimal play over 40 openings: Zeus 38 / Hades 0 / draw 2
+    clean reigns 57, ruins 0, card-ends 40, games with any clean reign 34/40
+
+The control runs the same shape the other way round:
+
+    $ node solve_win.js --zeus both:8 --hades any:9
+    win line Zeus both>=8, Hades any>=9
+    optimal play over 40 openings: Zeus 0 / Hades 35 / draw 5
+    clean reigns 48, ruins 0, card-ends 40, games with any clean reign 36/40
+
+Both directions give the whole game to the seat that needs only one meter. The asymmetry does
+not tune the board, it decides the winner and the only choice left is who. So the open
+question is not which side gets the cheap line; it is whether a one-meter line belongs in this
+game at all.

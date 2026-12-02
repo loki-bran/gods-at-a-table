@@ -42,9 +42,14 @@ for(let seed=1;seed<=200;seed++){
 }
 ok("score matches an independent recount", mismatch===0, mismatch+"/"+runs+" runs disagree; "+scored+" clean reigns scored, "+ruins+" runs ended in ruin");
 
-// 5. the conserved 20: every card moves +4 and -4
-let bad=[]; cards.forEach(c=>{["left","right"].forEach(side=>{const v=Object.values(c[side].fx).reduce((x,y)=>x+y,0); if(v!==0) bad.push(c.id+"/"+side+"="+v);});});
+// 5. the conserved 20: every call moves exactly one pair, +2 and -2
+let bad=[], shapeBad=[];
+cards.forEach(c=>{["left","right"].forEach(side=>{const fx=c[side].fx; const v=Object.values(fx).reduce((x,y)=>x+y,0);
+  if(v!==0) bad.push(c.id+"/"+side+"="+v);
+  const n=Object.keys(fx).length, up=Object.values(fx).filter(x=>x>0).length;
+  if(n!==2||up!==1) shapeBad.push(c.id+"/"+side+" "+JSON.stringify(fx));});});
 ok("every card conserves the kingdom", bad.length===0, bad.length?bad.join(" "):"12 cards x 2 sides, all sum to 0");
+ok("every call moves one pair, +2 and -2", shapeBad.length===0, shapeBad.length?shapeBad.join(" "):"24 calls, each touches 2 meters, one up one down");
 
 // 6. replay reproduces, and a tampered log does not
 let g=e.init(1001,cards), log=[];

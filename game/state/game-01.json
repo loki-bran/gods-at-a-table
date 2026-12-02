@@ -2,16 +2,16 @@
  "v": 1,
  "seed": 20261202,
  "first": "Hades",
- "turn": 0,
- "seat": "Hades",
+ "turn": 1,
+ "seat": "Zeus",
  "rule": {
   "band": 8
  },
  "meters": {
   "people": 5,
   "food": 5,
-  "faith": 5,
-  "coin": 5
+  "faith": 3,
+  "coin": 7
  },
  "queue": {
   "Zeus": [
@@ -23,7 +23,6 @@
    "zeus-6"
   ],
   "Hades": [
-   "hades-6",
    "hades-2",
    "hades-4",
    "hades-3",
@@ -40,6 +39,36 @@
   "Hades": 0
  },
  "over": null,
- "log": [],
- "fp": "22e94220"
+ "log": [
+  {
+   "n": 1,
+   "seat": "Hades",
+   "by": "atsu",
+   "card": "hades-6",
+   "choice": "right",
+   "call": "Let the river take them",
+   "fx": {
+    "faith": -2,
+    "coin": 2
+   },
+   "before": {
+    "people": 5,
+    "food": 5,
+    "faith": 5,
+    "coin": 5
+   },
+   "meters": {
+    "people": 5,
+    "food": 5,
+    "faith": 3,
+    "coin": 7
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
+  }
+ ],
+ "fp": "0cc96694"
 }

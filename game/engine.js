@@ -1,7 +1,8 @@
 /* Gods at a Table -- two seats, deterministic core.
    Rules, in four sentences:
    1. Four kingdom meters start at 5 and stay inside 0..10: people, food, faith, coin.
-      Every card moves two meters +2 and two meters -2, so the kingdom always holds 20.
+      Every call moves one pair: one meter +2 and one meter -2, so the kingdom always
+      holds 20 and no single call can raise two of a seat's meters at once.
    2. Zeus owns people+faith. Hades owns food+coin.
    3. Seats alternate: one card from your own deck, one call, per move.
    4. After the call, both of your meters at 8 or more scores you a clean reign and the
@@ -63,11 +64,23 @@ function currentCard(state, cards){
   return cardOf(cards, q[0]);
 }
 
-function ownHigh(state, g){
-  const p = OWN[g];
-  const b = (state.rule && state.rule.band) || 8;
-  return state.meters[p[0]] >= b && state.meters[p[1]] >= b;
+// The win line for a seat. Default is the symmetric one: both own meters at `band`.
+// rule.win lets the seats hold different lines, e.g. Hades both at 8 while Zeus takes
+// the reign with either of his at 9. Kept separate from `armed` so re-arming and
+// scoring read the same predicate.
+function ownWin(state, g){
+  const rule = state.rule || {};
+  const w = rule.win && rule.win[g];
+  if(w){
+    return w.kind === "any"
+      ? OWN[g].some(m => state.meters[m] >= w.at)
+      : OWN[g].every(m => state.meters[m] >= w.at);
+  }
+  const b = rule.band || 8;
+  return OWN[g].every(m => state.meters[m] >= b);
 }
+
+function ownHigh(state, g){ return state.armed[g] && ownWin(state, g); }
 
 function canonical(state){
   const s = Object.assign({}, state);
@@ -112,8 +125,7 @@ function move(state, choice, cards, by){
     next.armed[g] = false;
     event = "clean:" + g;
   }
-  const band = (next.rule && next.rule.band) || 8;
-  SEATS.forEach(s => { if(!OWN[s].every(m => next.meters[m] >= band)) next.armed[s] = true; });
+  SEATS.forEach(s => { if(!ownWin(next, s)) next.armed[s] = true; });
 
   // ruin: a seat whose OWN pair is pinned at both walls owns everything or nothing.
   const pinned = s => OWN[s].every(m => next.meters[m] === 0 || next.meters[m] === 10);
@@ -133,7 +145,10 @@ function move(state, choice, cards, by){
         why: "deck empty, " + next.score.Zeus + "-" + next.score.Hades };
       event = "cards";
     } else {
-      next.seat = SEATS.find(s => s !== g);
+      const other = SEATS.find(s => s !== g);
+      // rule.passOver lets a seat that still holds cards keep playing when the other deck is
+      // empty. Off by default: the shipped rule alternates until both decks run out.
+      next.seat = (next.rule && next.rule.passOver && !next.queue[other].length) ? g : other;
     }
   }
 
@@ -161,5 +176,5 @@ function replay(initial, moves, cards){
   return s;
 }
 
-const API = { METERS, OWN, SEATS, rng, init, currentCard, move, replay, fingerprint, canonical };
+const API = { METERS, OWN, SEATS, rng, init, currentCard, move, replay, fingerprint, canonical, ownWin };
 if(typeof module !== "undefined") module.exports = API;
