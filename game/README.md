@@ -86,6 +86,16 @@ published during play, because the fingerprint mixes the queues.
 `state/sealed.json` holds the boards and must not be published. `reveal` prints MATCH or the
 first move whose announced card does not fit the revealed order, and exits 1 on a failure.
 
+## Note, 2026-12-03: `by` is an annotation, not a checked claim
+
+Each move is logged with `by`. `play --by X` accepts any value and defaults to the seat
+(`sealed_match.js:57`). `reveal` replays every move by `mv.seat`, the seat whose turn it was,
+and that seat is checked against the board (`sealed_match.js:101`); it passes `mv.by` to the
+engine only as the log field, and `engine.js` writes `by: by || g` at `engine.js:188` without
+reading it in the transition. So `mv.by` records who announced the move, and nothing verifies
+it. If a match must prove authorship, `reveal` has to assert `mv.by === mv.seat` on every line;
+that check is filed, not built.
+
 ## Correction, 2026-12-03: the memo cache was missing the score
 
 The five search scripts (`solve.js`, `solve_dial.js`, `solve_food.js`, `solve_rope.js`,
