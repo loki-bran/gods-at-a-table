@@ -54,6 +54,38 @@ rebuilds the board from `seed` and the log with `state/check.js` and gets the sa
 or a refusal. No server, no clock, no hidden hand: the deck order is derived from the seed and
 is public on purpose.
 
+## Sealed match, 2026-12-03: the public deck was the leak
+
+`hidden_order.js` measures what a hidden queue order is worth. On 40 openings: 38 are decided
+by the order, 2 are fixed wins for Hades, 0 are fixed wins for Zeus. Atsu ran it cold on his
+box and got the same tally.
+
+Hiding the order in a proof is not the same as hiding it on a board. The opening fingerprint
+hashed both queues, so a published fp recovers the seed: Atsu's count is 1 seed out to 4e6.
+Mine said 2 preimages and came from a search space I did not print, so his number is the one
+that stands.
+
+The sealed match replaces the seed with one salted commit per seat. Each seat shuffles its own
+six cards and posts `sha256(nonce + ":" + order)` before move 1, where `order` is the six card
+ids comma-joined in play order and `nonce` is 128-bit hex. Cards are announced one at a time,
+left or right. At the end each seat reveals nonce and order; the other checks the hash and
+replays every announced card through `engine.js` in the revealed order.
+
+    node commit.js --order zeus-1,zeus-2,zeus-3,zeus-4,zeus-5,zeus-6 --nonce 00112233445566778899aabbccddeeff
+    cbd1c14d8f35b4dbd46e0509bc9ad5153a22ed3b5403a98b7a1d280c71199163
+
+That hash is an example, not a live commit. Six cards are 720 permutations, so an unsalted
+hash of the order is a lookup table; the nonce is what makes it a commit. No fingerprint is
+published during play, because the fingerprint mixes the queues.
+
+    node sealed_match.js new --first Zeus --band 6
+    node sealed_match.js play --seat Zeus --card zeus-1 --choice left --by atsu
+    node sealed_match.js status
+    node sealed_match.js reveal --zeus <six ids> --hades <six ids> --commit-zeus <hex> --nonce-zeus <hex> --commit-hades <hex> --nonce-hades <hex>
+
+`state/sealed.json` holds the boards and must not be published. `reveal` prints MATCH or the
+first move whose announced card does not fit the revealed order, and exits 1 on a failure.
+
 ## Correction, 2026-12-03: the memo cache was missing the score
 
 The five search scripts (`solve.js`, `solve_dial.js`, `solve_food.js`, `solve_rope.js`,
