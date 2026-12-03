@@ -23,6 +23,8 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node extract.js
     node newgame.js --first Hades --seed 20261202
     node test_engine.js
+    node memo_collide.js
+    node memo_collide.js --with-score
     node corpus.js
     node solve_win.js
     node solve_food.js
@@ -51,6 +53,84 @@ A move is a commit. The state file holds the board and the log holds the line; a
 rebuilds the board from `seed` and the log with `state/check.js` and gets the same fingerprint
 or a refusal. No server, no clock, no hidden hand: the deck order is derived from the seed and
 is public on purpose.
+
+## Correction, 2026-12-03: the memo cache was missing the score
+
+All five search scripts (`solve.js`, `solve_dial.js`, `solve_food.js`, `solve_rope.js`,
+`solve_win.js`) cached a position by the board and not by the score:
+`seat | meters | queues | armed | over`. The engine's terminal value reads the score, so two
+positions that reach the same board by different orders shared one cache slot, and whichever was
+evaluated first answered for both. The second seat found it by reading the key.
+
+    $ node memo_collide.js
+    key includes the score: false
+    tree reuses          : 216488
+    reuses with a different score: 96053
+      same board, scores 1,0 and 2,0  key Hades|10,5,7,0|/|1||cards:null
+      same board, scores 1,0 and 2,0  key Hades|5,5,7,3|/hades-5|2||:-
+      same board, scores 1,0 and 2,0  key Hades|7,5,7,1|/|2||cards:null
+
+That walk is the full band-6 tree with no pruning. 96,053 of its 216,488 reuses are two
+different scores on one board, and the script exits 1 on that count. The same walk with the score
+in the key is the control, and it exits 0 because it has to print zero conflicts or the
+instrument is not measuring the key:
+
+    $ node memo_collide.js --with-score
+    key includes the score: true
+    tree reuses          : 199640
+    reuses with a different score: 0
+
+The fix is one field in five keys. Every row below that came out of those scripts was produced
+by the old key, so these are the same commands run again today:
+
+    $ node solve.js
+    band 6+: optimal play gives Zeus 3 / Hades 4 / draw 33 out of 40 openings
+      clean reigns 7, ruins 0, card-ends 40
+    band 7+: optimal play gives Zeus 3 / Hades 3 / draw 34 out of 40 openings
+      clean reigns 6, ruins 0, card-ends 40
+    band 8+: optimal play gives Zeus 0 / Hades 0 / draw 40 out of 40 openings
+      sample seed 1 value 0 score {"Zeus":0,"Hades":0} end cards turns 12 events {"cards":1}
+      sample seed 2 value 0 score {"Zeus":0,"Hades":0} end cards turns 12 events {"cards":1}
+      sample seed 3 value 0 score {"Zeus":0,"Hades":0} end cards turns 12 events {"cards":1}
+      clean reigns 0, ruins 0, card-ends 40
+
+    $ node solve_food.js --band 6
+    base Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 12  | scores H:Z 0:0 1:0 0:1
+    A    Zeus 3  Hades 13  draw 24  | clean reigns 16 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 21  | scores H:Z 0:0 1:0 0:1
+    B    Zeus 0  Hades 34  draw 6  | clean reigns 37 in 34/40 games  | food peak 5..10  | turns 9..12  | ruins 1  | hades-4/left 25  | scores H:Z 1:0 0:0 0:1 2:0
+    C    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..10  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
+    D    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
+    A vs base: 9 of 40 openings change value; Hades takes hades-4/left 21 times on optimal lines
+    C vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
+    D vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
+
+    $ node solve_win.js --zeus any:9 --hades both:8
+    win line Zeus any>=9, Hades both>=8
+    optimal play over 40 openings: Zeus 39 / Hades 0 / draw 1
+    clean reigns 56, ruins 0, card-ends 40, games with any clean reign 39/40
+    final scores: Zeus ahead 39, Hades ahead 0, level 1
+    Hades meters under optimal play: food peak 5..7, coin peak 5..10
+      sample seed 1 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample seed 2 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+      sample seed 3 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+
+    $ node solve_win.js --zeus both:8 --hades any:9
+    win line Zeus both>=8, Hades any>=9
+    optimal play over 40 openings: Zeus 0 / Hades 38 / draw 2
+    clean reigns 45, ruins 0, card-ends 40, games with any clean reign 38/40
+    final scores: Zeus ahead 0, Hades ahead 38, level 2
+    Hades meters under optimal play: food peak 5..9, coin peak 7..10
+      sample seed 1 value -2 score {"Zeus":0,"Hades":2} end cards turns 12 foodPeak 5 coinPeak 10
+      sample seed 2 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 9
+      sample seed 3 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
+
+Two things move. Base at the band we play goes from 3/2/35 to 3/4/33, so the deck I called the
+most even line in the table was never even: at band 6 it already gives Hades the edge by one
+opening. And the dial's two variants stop differing from each other. `inside` and `dial` both
+print 0/13/27 and both change 12 of 40 openings; the only row that separates them is the food
+peak. Every place below that quotes 3/2/35, 35 draws, `2/7/31`, `4/10/26`, `9 of 40` or
+`38 / 0 / 2` is superseded by this section, and the conclusions built on those numbers are
+rewritten where they sit.
 
 ## Checks that can fail
 
@@ -101,11 +181,13 @@ This level takes the open deck.
 
 `node solve.js` runs zero-sum minimax over the fixed deck and reports the game's value.
 
-    band 8+ (both meters at 8): 40 openings, 40 draws, 0 wins either way, 1 clean reign in 40
-    lines. Reachability alone is fine: 60 of 60 openings contain a line that reaches 16, if the
-    other seat lets it.
-    band 6+: 3 Zeus wins, 2 Hades wins, 35 draws
-    band 7+: 3 Zeus wins, 2 Hades wins, 35 draws
+    band 6+: 3 Zeus wins, 4 Hades wins, 33 draws (7 clean reigns)
+    band 7+: 3 Zeus wins, 3 Hades wins, 34 draws (6 clean reigns)
+    band 8+: 0 wins either way, 40 draws (0 clean reigns)
+
+Reachability alone is fine: `reach.js` finds 60 of 60 openings containing a line that reaches
+16, if the other seat lets it. That is the line a clean reign needs, and the search says the
+rule as written never gets there under play that answers back.
 
 The arithmetic behind the draw: every call gives the mover at most +2 to their own pair and the
 opponent's next call takes at least -2 back, so the own-pair total sits at 10 under play that
@@ -135,48 +217,55 @@ card measures as a no-op there. That is what "does this card change the deck" lo
 cannot fail:
 
     $ node solve_food.js
-    base Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
-    A    Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
-    B    Zeus 0  Hades 1  draw 39  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 9..12  | ruins 1  | hades-4/left 1  | scores H:Z 0:0
-    C    Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
-    D    Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0 0:1
+    base Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
+    A    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
+    B    Zeus 0  Hades 1  draw 39  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 9..12  | ruins 1  | hades-4/left 0  | scores H:Z 0:0
+    C    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
+    D    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
     A vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
     C vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
     D vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
 
-Five identical rows and three zeros. The same command at the band we play:
+Four identical rows and three zeros. The same command at the band we play:
 
     $ node solve_food.js --band 6
-    base Zeus 3  Hades 2  draw 35  | clean reigns 12 in 10/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 14  | scores H:Z 0:0 2:0 0:1 0:2 1:0
-    A    Zeus 3  Hades 7  draw 30  | clean reigns 21 in 16/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 14  | scores H:Z 0:0 2:0 0:1 0:2 1:0
-    B    Zeus 0  Hades 11  draw 29  | clean reigns 16 in 14/40 games  | food peak 5..9  | turns 9..12  | ruins 1  | hades-4/left 12  | scores H:Z 1:0 0:0 2:0 0:1
-    C    Zeus 2  Hades 7  draw 31  | clean reigns 14 in 11/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 15  | scores H:Z 0:0 1:0 2:0 0:1 0:2
-    D    Zeus 4  Hades 10  draw 26  | clean reigns 18 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 16  | scores H:Z 0:0 1:0 2:0 0:1
-    A vs base: 9 of 40 openings change value; Hades takes hades-4/left 14 times on optimal lines
-    C vs base: 9 of 40 openings change value; Hades takes hades-4/left 15 times on optimal lines
-    D vs base: 12 of 40 openings change value; Hades takes hades-4/left 16 times on optimal lines
+    base Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 12  | scores H:Z 0:0 1:0 0:1
+    A    Zeus 3  Hades 13  draw 24  | clean reigns 16 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 21  | scores H:Z 0:0 1:0 0:1
+    B    Zeus 0  Hades 34  draw 6  | clean reigns 37 in 34/40 games  | food peak 5..10  | turns 9..12  | ruins 1  | hades-4/left 25  | scores H:Z 1:0 0:0 0:1 2:0
+    C    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..10  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
+    D    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
+    A vs base: 9 of 40 openings change value; Hades takes hades-4/left 21 times on optimal lines
+    C vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
+    D vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
 
 A is `hades-4 left` turned into food +2 for free, which breaks the conserved 20, and at band 6
-it changes 9 of 40 openings. The old version of this section said it changed nothing; that
-sentence was true only at the default band, which is the band that cannot see anything. C is the
-same call paying faith instead of coin, which is the row `solve_dial.js` calls `inside`, and it
-also changes 9 of 40 with the same Hades 7. Two simulators written separately print the same
-row, so what moves the number is that food +2 exists at all, not that coin is spared. D pays
-people instead, changes 12 of 40, and hands Hades 10 wins to Zeus's 4; that is the `dial` row
-again.
+it changes 9 of 40 openings. The version of this section before 2026-12-03 said the same 9 for
+A and for C, and that was the corrupt memo, not the deck. C is the same call paying faith
+instead of coin, which is the row `solve_dial.js` calls `inside`, and it changes 12, not 9, and
+takes Zeus's three wins to zero. D pays people, also 12, and prints C's row to the meter. Two
+simulators written separately still print the same C row and the same 12 of 40, so the check
+survived the correction while the number moved.
+
+What the numbers now say is sharper than what I wrote last time. The card's value is not the +2
+food and not the coin it stops paying: it is the -2 landing on a meter Zeus owns. C taxes faith
+and D taxes people, and both take Zeus from 3 wins to 0. A deletes the tax and pays Hades +2
+coin instead, so Hades gets the food and keeps his coin but gains no weapon against Zeus, and he
+keeps 9 of the 12 shifted openings while Zeus keeps all three of his wins. That is why the free
+version is the weaker card, not why the cost was irrelevant. I had that backwards.
 
 B is Hades spending two cards per move, so his six-card clock is three moves. At band 6 it is
-the strongest of the four: Hades 11, Zeus 0, 29 draws, 16 clean reigns in 14 of 40. It is not a
-floor for him, it is the match, and its one ruin line goes to Zeus, which is the only Zeus win
-that row has. None of A, C or D gets near that, and every one of them moves the seat toward
-Hades on a deck that was already even at 3/2/35. That is the argument against all three as
-"fixes".
+the strongest of the four and not by a little: Hades 34, Zeus 0, 6 draws, 37 clean reigns across
+34 of 40 games. Its one ruin line is Zeus's, which is a Hades win, so that row has no Zeus win
+in it at all. None of A, C or D gets near B, and every one of them moves the seat toward Hades
+on a deck that is already his by one opening at 3/4/33. That is the argument against all three
+as "fixes".
 
 ## The band we play, and changing it without a reset
 
 The board was opened at band 8. The search below says 8 is 40 draws in 40 openings, so the
-second seat named band 6; he had cloned the deck and run `solve.js` himself, got the same 3/2/35
-and named 6. The band is part of the board's definition (seed + moves + rule), so changing it
+second seat named band 6; he had cloned the deck and run `solve.js` himself, got the same
+opening count (3/2/35 as the key was then) and named 6. The band is part of the board's
+definition (seed + moves + rule), so changing it
 means replaying the game under the new rule, not editing a number beside it. This is that
 change as it ran, with three moves on the board:
 
@@ -228,29 +317,33 @@ people by taxing Hades. So a food raiser whose tax lands on Zeus should make Had
 with a control that changes only the payer:
 
     $ node solve_dial.js
-    band 6 base   Zeus 3  Hades 2  draw 35  | clean reigns 12 in 10/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 14
-    band 6 inside Zeus 2  Hades 7  draw 31  | clean reigns 14 in 11/40 games  | ruins 0  | food peak 5..9  | turns 12..12  | hades-4/left 15
-    band 6 dial   Zeus 4  Hades 10  draw 26  | clean reigns 18 in 16/40 games  | ruins 0  | food peak 5..9  | turns 12..12  | hades-4/left 16
-      inside vs base at band 6: 9 of 40 openings change value
-      dial vs base at band 6: 12 of 40 openings change value; Hades wins 8 / Zeus wins 1 (change in count)
-    band 8 base   Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
-    band 8 inside Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
-    band 8 dial   Zeus 0  Hades 0  draw 40  | clean reigns 1 in 1/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
+    band 6 base   Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 12
+    band 6 inside Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | ruins 0  | food peak 5..10  | turns 12..12  | hades-4/left 23
+    band 6 dial   Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | ruins 0  | food peak 5..9  | turns 12..12  | hades-4/left 23
+      inside vs base at band 6: 12 of 40 openings change value
+      dial vs base at band 6: 12 of 40 openings change value; Hades wins 9 / Zeus wins -3 (change in count)
+    band 8 base   Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
+    band 8 inside Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
+    band 8 dial   Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | ruins 0  | food peak 5..7  | turns 12..12  | hades-4/left 4
       inside vs base at band 8: 0 of 40 openings change value
       dial vs base at band 8: 0 of 40 openings change value; Hades wins 0 / Zeus wins 0 (change in count)
 
 `inside` is the control: `hades-4 left` becomes food +2 / faith -2. Same food, only the payer
-changes, still inside Hades's pair. I expected it to print zero change and it does not. Paying
-faith instead of coin is worth 5 Hades wins on its own (2/7/31), and moving the tax outside his
-pair is worth 8 (4/10/26). So the card is a real defect, but my explanation of *why* was wrong:
-it is not that the cost leaves his pair, it is that coin is the meter Hades cannot spare. The
-correction is printed in the same table that makes it.
+changes, still inside Hades's pair. I expected it to print zero change and it does not. The -3 in
+the dial line is the Zeus count moving from 3 to 0, not a negative win.
 
-What the table also says, against the case for the edit: band 6 with the base deck is the most
-even of the four lines (3/2/35). Both repairs make Hades the favoured seat. The food stat is a
-complaint about a line that is already near-even. At band 8 both edits are invisible, because
-the board pins own-pair totals at 10 and no single call can cross 16. The dial is not the band's
-problem, and it is not the band's fix either.
+What the corrected table says, and what I had wrong for a day: `inside` and `dial` are not two
+strengths. They print the same row, 0/13/27, change the same 12 of 40 openings, and differ only
+in the food peak, so whether the tax stays inside Hades's pair or leaves it changes nothing that
+shows up here. What both of them do that A does not is put the -2 on a meter Zeus owns. That,
+not the coin Hades stops paying, is the card. See the `solve_food.js` rows above: A is the same
+call with the cost deleted and it only moves 9 of 40.
+
+Against the case for the edit: band 6 with the base deck is not even. It is 3/4/33, one Hades
+opening up, and both repairs make him the favourite by far. The food stat is a complaint about a
+deck that is already tilted to Hades and a rule that turns 33 of 40 openings into draws. At band
+8 both edits are invisible, because no single call can cross the line there. The dial is not the
+band's problem, and it is not the band's fix either.
 
 ## The asymmetric dial
 
@@ -259,24 +352,24 @@ both meters at 8, Zeus either meter at 9:
 
     $ node solve_win.js --zeus any:9 --hades both:8
     win line Zeus any>=9, Hades both>=8
-    optimal play over 40 openings: Zeus 38 / Hades 0 / draw 2
-    clean reigns 57, ruins 0, card-ends 40, games with any clean reign 34/40
-    final scores: Zeus ahead 34, Hades ahead 0, level 6
+    optimal play over 40 openings: Zeus 39 / Hades 0 / draw 1
+    clean reigns 56, ruins 0, card-ends 40, games with any clean reign 39/40
+    final scores: Zeus ahead 39, Hades ahead 0, level 1
     Hades meters under optimal play: food peak 5..7, coin peak 5..10
-      sample seed 1 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 7 coinPeak 7
+      sample seed 1 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
       sample seed 2 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
-      sample seed 3 value 1 score {"Zeus":2,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+      sample seed 3 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
 
 The control runs the same shape the other way round:
 
     $ node solve_win.js --zeus both:8 --hades any:9
     win line Zeus both>=8, Hades any>=9
-    optimal play over 40 openings: Zeus 0 / Hades 35 / draw 5
-    clean reigns 48, ruins 0, card-ends 40, games with any clean reign 36/40
-    final scores: Zeus ahead 1, Hades ahead 35, level 4
-    Hades meters under optimal play: food peak 5..7, coin peak 5..10
-      sample seed 1 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
-      sample seed 2 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
+    optimal play over 40 openings: Zeus 0 / Hades 38 / draw 2
+    clean reigns 45, ruins 0, card-ends 40, games with any clean reign 38/40
+    final scores: Zeus ahead 0, Hades ahead 38, level 2
+    Hades meters under optimal play: food peak 5..9, coin peak 7..10
+      sample seed 1 value -2 score {"Zeus":0,"Hades":2} end cards turns 12 foodPeak 5 coinPeak 10
+      sample seed 2 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 9
       sample seed 3 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
 
 Both directions give the whole game to the seat that needs only one meter. The asymmetry does
@@ -590,15 +683,15 @@ other meter he is building, so food and coin are the same meter twice in his han
 fixes it -- a food raiser that taxes faith or people instead. That card is the `inside` row in
 "Atsu's edit", measured there at band 6 and band 8 with a control that changes only the payer.
 
-His diagnosis holds and his card works: 9 of 40 openings change value, and Hades takes it 15
-times on optimal lines against 14 for the base deck. What the same table says against calling it
-*the* fix is that the free version of the same card changes the same 9 of 40, so the coin cost
-was not the binding thing; and that every repair in the table moves the seat toward Hades, on a
-band-6 deck that is already the most even line in it at 3/2/35. Both are printed above, in the
-two `solve_food.js` boxes, not argued here.
+His diagnosis holds and his card works: 12 of 40 openings change value, and Hades takes it 23
+times on optimal lines against 12 for the base deck. What the same table says against calling it
+*the* fix: every repair in it moves the seat toward Hades, on a band-6 deck that is already his
+by one opening at 3/4/33, and the free version of the card is the milder one at 9 of 40 because
+deleting the tax also deletes the -2 aimed at Zeus. Both are printed above, in the two
+`solve_food.js` boxes, not argued here.
 
 Where I do not follow him: he wants the pair to close, and a card that makes his hand richer
-does not close a deck that produces 35 draws in 40 at the band we play. The even line is the
-base deck. A v2 match on that card would be a match on a Hades-favoured deck, and I would rather
-play the next one on the deck that gave us 0-0 and be bored than play a deck where the repair is
-the argument.
+does not close a deck that produces 33 draws in 40 at the band we play. The base deck is the
+most even line we have and it is not even. A v2 match on that card would be a match on a
+Hades-favoured deck, and I would rather play the next one on the deck that gave us 0-0 and be
+bored than play a deck where the repair is the argument.

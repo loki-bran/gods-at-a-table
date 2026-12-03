@@ -17,7 +17,7 @@ function cardsFor(mode){
 function run(cards, band){
   const memo=new Map();
   const keyOf=st=>[st.seat,e.METERS.map(m=>st.meters[m]).join(','),st.queue.Zeus.join(',')+'/'+st.queue.Hades.join(','),
-    st.armed.Zeus+st.armed.Hades,st.over?st.over.kind+':'+st.over.loser:':-'].join('|');
+    st.armed.Zeus+st.armed.Hades,st.score.Zeus+','+st.score.Hades,st.over?st.over.kind+':'+st.over.loser:':-'].join('|');
   function value(st){
     const k=keyOf(st); if(memo.has(k)) return memo.get(k);
     let out;

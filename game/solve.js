@@ -5,7 +5,7 @@ const memo=new Map();
 function value(st){
   const seat=st.seat;
   const over = st.over ? st.over.kind+":"+st.over.loser : "-";
-  const key = [seat, e.METERS.map(m=>st.meters[m]).join(","), st.queue.Zeus.join(",")+"/"+st.queue.Hades.join(","), st.armed.Zeus+st.armed.Hades, over].join("|");
+  const key = [seat, e.METERS.map(m=>st.meters[m]).join(","), st.queue.Zeus.join(",")+"/"+st.queue.Hades.join(","), st.armed.Zeus+st.armed.Hades, st.score.Zeus+","+st.score.Hades, over].join("|");
   if(memo.has(key)) return memo.get(key);
   let out;
   if(st.over){

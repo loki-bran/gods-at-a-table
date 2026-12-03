@@ -22,7 +22,7 @@ function cardsFor(mode){
 function run(mode){
   const cards=cardsFor(mode), dbl=(mode==='B');
   const memo=new Map();
-  const keyOf=st=>[st.seat,e.METERS.map(m=>st.meters[m]).join(','),st.queue.Zeus.join(',')+'/'+st.queue.Hades.join(','),st.armed.Zeus+st.armed.Hades,st.over?st.over.kind+':'+st.over.loser:':-'].join('|');
+  const keyOf=st=>[st.seat,e.METERS.map(m=>st.meters[m]).join(','),st.queue.Zeus.join(',')+'/'+st.queue.Hades.join(','),st.armed.Zeus+st.armed.Hades,st.score.Zeus+','+st.score.Hades,st.over?st.over.kind+':'+st.over.loser:':-'].join('|');
   function hd(st,a,b){ const s1=e.move(st,a,cards,'t'); if(s1.over) return s1; const s2=clone(s1); s2.seat='Hades'; return e.move(s2,b,cards,'t'); }
   function value(st){
     const k=keyOf(st); if(memo.has(k)) return memo.get(k);

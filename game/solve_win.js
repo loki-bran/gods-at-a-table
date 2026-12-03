@@ -13,6 +13,7 @@ function value(st){
   const key=[st.seat, e.METERS.map(m=>st.meters[m]).join(','),
     st.queue.Zeus.join(',')+'/'+st.queue.Hades.join(','),
     st.armed.Zeus+st.armed.Hades,
+    st.score.Zeus+','+st.score.Hades,
     st.over? st.over.kind+':'+st.over.loser+':'+st.over.winner : '-'].join('|');
   if(memo.has(key)) return memo.get(key);
   let out;
