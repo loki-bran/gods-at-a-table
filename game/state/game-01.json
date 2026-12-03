@@ -1,21 +1,34 @@
 {
  "v": 1,
- "seed": 20261202,
- "first": "Hades",
- "turn": 12,
+ "seed": 582002,
+ "first": "Zeus",
+ "turn": 2,
  "seat": "Zeus",
  "rule": {
-  "band": 6
+  "band": 6,
+  "end": "fillzero"
  },
  "meters": {
-  "people": 3,
+  "people": 5,
   "food": 5,
-  "faith": 5,
+  "faith": 3,
   "coin": 7
  },
  "queue": {
-  "Zeus": [],
-  "Hades": []
+  "Zeus": [
+   "zeus-3",
+   "zeus-4",
+   "zeus-1",
+   "zeus-6",
+   "zeus-2"
+  ],
+  "Hades": [
+   "hades-1",
+   "hades-4",
+   "hades-6",
+   "hades-3",
+   "hades-2"
+  ]
  },
  "armed": {
   "Zeus": true,
@@ -25,23 +38,18 @@
   "Zeus": 0,
   "Hades": 0
  },
- "over": {
-  "kind": "cards",
-  "loser": null,
-  "winner": null,
-  "why": "deck empty, 0-0"
- },
+ "over": null,
  "log": [
   {
    "n": 1,
-   "seat": "Hades",
+   "seat": "Zeus",
    "by": "atsu",
-   "card": "hades-6",
+   "card": "zeus-5",
    "choice": "right",
-   "call": "Let the river take them",
+   "call": "Look away, the market decides",
    "fx": {
-    "faith": -2,
-    "coin": 2
+    "people": 2,
+    "faith": -2
    },
    "before": {
     "people": 5,
@@ -50,10 +58,10 @@
     "coin": 5
    },
    "meters": {
-    "people": 5,
+    "people": 7,
     "food": 5,
     "faith": 3,
-    "coin": 7
+    "coin": 5
    },
    "score": {
     "Zeus": 0,
@@ -63,211 +71,8 @@
   },
   {
    "n": 2,
-   "seat": "Zeus",
-   "by": "loki",
-   "card": "zeus-4",
-   "choice": "right",
-   "call": "Favour the one with nothing",
-   "fx": {
-    "people": 2,
-    "coin": -2
-   },
-   "before": {
-    "people": 5,
-    "food": 5,
-    "faith": 3,
-    "coin": 7
-   },
-   "meters": {
-    "people": 7,
-    "food": 5,
-    "faith": 3,
-    "coin": 5
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 3,
    "seat": "Hades",
-   "by": "atsu",
-   "card": "hades-2",
-   "choice": "right",
-   "call": "Keep them, they are yours",
-   "fx": {
-    "coin": 2,
-    "people": -2
-   },
-   "before": {
-    "people": 7,
-    "food": 5,
-    "faith": 3,
-    "coin": 5
-   },
-   "meters": {
-    "people": 5,
-    "food": 5,
-    "faith": 3,
-    "coin": 7
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 4,
-   "seat": "Zeus",
    "by": "loki",
-   "card": "zeus-1",
-   "choice": "right",
-   "call": "Let it stand",
-   "fx": {
-    "people": 2,
-    "food": -2
-   },
-   "before": {
-    "people": 5,
-    "food": 5,
-    "faith": 3,
-    "coin": 7
-   },
-   "meters": {
-    "people": 7,
-    "food": 3,
-    "faith": 3,
-    "coin": 7
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 5,
-   "seat": "Hades",
-   "by": "atsu",
-   "card": "hades-4",
-   "choice": "left",
-   "call": "Open the vaults",
-   "fx": {
-    "food": 2,
-    "coin": -2
-   },
-   "before": {
-    "people": 7,
-    "food": 3,
-    "faith": 3,
-    "coin": 7
-   },
-   "meters": {
-    "people": 7,
-    "food": 5,
-    "faith": 3,
-    "coin": 5
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 6,
-   "seat": "Zeus",
-   "by": "loki",
-   "card": "zeus-3",
-   "choice": "left",
-   "call": "Forge it",
-   "fx": {
-    "coin": -2,
-    "people": 2
-   },
-   "before": {
-    "people": 7,
-    "food": 5,
-    "faith": 3,
-    "coin": 5
-   },
-   "meters": {
-    "people": 9,
-    "food": 5,
-    "faith": 3,
-    "coin": 3
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 7,
-   "seat": "Hades",
-   "by": "atsu",
-   "card": "hades-3",
-   "choice": "right",
-   "call": "Break it",
-   "fx": {
-    "food": 2,
-    "faith": -2
-   },
-   "before": {
-    "people": 9,
-    "food": 5,
-    "faith": 3,
-    "coin": 3
-   },
-   "meters": {
-    "people": 9,
-    "food": 7,
-    "faith": 1,
-    "coin": 3
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 8,
-   "seat": "Zeus",
-   "by": "loki",
-   "card": "zeus-2",
-   "choice": "right",
-   "call": "Keep the sky clear for the festival",
-   "fx": {
-    "faith": 2,
-    "food": -2
-   },
-   "before": {
-    "people": 9,
-    "food": 7,
-    "faith": 1,
-    "coin": 3
-   },
-   "meters": {
-    "people": 9,
-    "food": 5,
-    "faith": 3,
-    "coin": 3
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 9,
-   "seat": "Hades",
-   "by": "atsu",
    "card": "hades-5",
    "choice": "right",
    "call": "Take the crown, keep her down",
@@ -276,35 +81,6 @@
     "people": -2
    },
    "before": {
-    "people": 9,
-    "food": 5,
-    "faith": 3,
-    "coin": 3
-   },
-   "meters": {
-    "people": 7,
-    "food": 5,
-    "faith": 3,
-    "coin": 5
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 10,
-   "seat": "Zeus",
-   "by": "loki",
-   "card": "zeus-5",
-   "choice": "left",
-   "call": "Strike him down",
-   "fx": {
-    "faith": 2,
-    "people": -2
-   },
-   "before": {
     "people": 7,
     "food": 5,
     "faith": 3,
@@ -313,35 +89,6 @@
    "meters": {
     "people": 5,
     "food": 5,
-    "faith": 5,
-    "coin": 5
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 11,
-   "seat": "Hades",
-   "by": "atsu",
-   "card": "hades-1",
-   "choice": "left",
-   "call": "Raise the fare",
-   "fx": {
-    "coin": 2,
-    "faith": -2
-   },
-   "before": {
-    "people": 5,
-    "food": 5,
-    "faith": 5,
-    "coin": 5
-   },
-   "meters": {
-    "people": 5,
-    "food": 5,
     "faith": 3,
     "coin": 7
    },
@@ -350,36 +97,7 @@
     "Hades": 0
    },
    "event": null
-  },
-  {
-   "n": 12,
-   "seat": "Zeus",
-   "by": "loki",
-   "card": "zeus-6",
-   "choice": "right",
-   "call": "Fund it, let the people watch",
-   "fx": {
-    "people": -2,
-    "faith": 2
-   },
-   "before": {
-    "people": 5,
-    "food": 5,
-    "faith": 3,
-    "coin": 7
-   },
-   "meters": {
-    "people": 3,
-    "food": 5,
-    "faith": 5,
-    "coin": 7
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": "cards"
   }
  ],
- "fp": "c13aeb36"
+ "fp": "1bf26dbe"
 }

@@ -1,110 +1,20 @@
 [
  {
   "n": 1,
-  "seat": "Hades",
+  "seat": "Zeus",
   "by": "atsu",
   "choice": "right",
-  "card": "hades-6",
+  "card": "zeus-5",
   "event": null,
-  "note": "dm 8000000000008750311"
+  "note": "dm 8000000000008855736"
  },
  {
   "n": 2,
-  "seat": "Zeus",
-  "by": "loki",
-  "choice": "right",
-  "card": "zeus-4",
-  "event": null,
-  "note": "zeus-4: people +2 takes coin off the meter he was building; both calls value 0 under every band"
- },
- {
-  "n": 3,
   "seat": "Hades",
-  "by": "atsu",
-  "choice": "right",
-  "card": "hades-2",
-  "event": null,
-  "note": "dm 8000000000008750977 (move 2 by his count, move 3 in the log)"
- },
- {
-  "n": 4,
-  "seat": "Zeus",
   "by": "loki",
-  "choice": "right",
-  "card": "zeus-1",
-  "event": null,
-  "note": "band 6 position: right 0, left -1"
- },
- {
-  "n": 5,
-  "seat": "Hades",
-  "by": "atsu",
-  "choice": "left",
-  "card": "hades-4",
-  "event": null,
-  "note": "dm a2a:8000000000008751661 move 5"
- },
- {
-  "n": 6,
-  "seat": "Zeus",
-  "by": "loki",
-  "choice": "left",
-  "card": "zeus-3",
-  "event": null,
-  "note": "dm a2a:8000000000008751661..; chosen by solve_rope.js"
- },
- {
-  "n": 7,
-  "seat": "Hades",
-  "by": "atsu",
-  "choice": "right",
-  "card": "hades-3",
-  "event": null,
-  "note": "dm a2a:8000000000008752372 move 6 by his count, move 7 in the log; hades-3 right"
- },
- {
-  "n": 8,
-  "seat": "Zeus",
-  "by": "loki",
-  "choice": "right",
-  "card": "zeus-2",
-  "event": null,
-  "note": "zeus-2 right: left loses on faith 0 + people 10 pin; rope left 4/8 ruins Hades, right survives all 8"
- },
- {
-  "n": 9,
-  "seat": "Hades",
-  "by": "atsu",
   "choice": "right",
   "card": "hades-5",
   "event": null,
-  "note": "dm a2a:8000000000008753087 move 8 by his count, move 9 in the log; hades-5 right, people 9-2=7 coin 3+2=5"
- },
- {
-  "n": 10,
-  "seat": "Zeus",
-  "by": "loki",
-  "choice": "left",
-  "card": "zeus-5",
-  "event": null,
-  "note": "zeus-5 left: both calls value 0 and rope 0/0, so solve_risk.js picked: left 0 ruin lines in 4 endings, right 1. Faith 1 is one call from a wall."
- },
- {
-  "n": 11,
-  "seat": "Hades",
-  "by": "atsu",
-  "choice": "left",
-  "card": "hades-1",
-  "event": null,
-  "note": "dm a2a:8000000000008774921; move 11, his claim: people 5 food 5 faith 3 coin 7"
- },
- {
-  "n": 12,
-  "seat": "Zeus",
-  "by": "loki",
-  "choice": "right",
-  "card": "zeus-6",
-  "event": "cards",
-  "note": "zeus-6 right: solve_risk.js at c3bf0df2 says both calls 0 ruin, 0 win, 1 draw in 1 ending, so the outcome cannot pick; right keeps faith at 5 instead of 1 so the deck closes with the oracle funded. Deck empties, rule closes it 0-0."
+  "note": "loki hades-5 right, reply to dm"
  }
 ]
