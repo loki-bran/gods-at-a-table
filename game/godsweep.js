@@ -9,6 +9,20 @@
      node godsweep.js              the six-god sweep at band 6
      node godsweep.js --band 7
      node godsweep.js --control    no god cards; must print Zeus 3 / Hades 4 / draw 33
+
+   Ending modes (--end):
+     pinned    shipped core rule: both of a seat's meters at a wall (0 or 10). Default.
+     fillzero  Xenia 2026-12-03 09:33: any own meter at 10 wins, any own meter at 0 loses.
+               Fill is checked before zero, so one call that fills one meter and empties the
+               other pays the fill. Both seats filling, or both zeroing, on the same call is
+               counted separately and scored a draw: that case is not yet ruled on.
+
+   fillzero rows measured 2026-12-03:
+     control, 40 openings: Zeus 21 / Hades 19 / draw 0, mean 6.40 turns
+                 (fill 30, zero 9, cards 1)
+     64 deals x 1 seed:    Zeus 24 / Hades 34 / draw 6, mean 8.78 turns
+                 (fill 39, zero 10, cards 15, god cards played 41.1%)
+     The 40-seed table is about 11 minutes of compute and was not run.
 */
 const e=require('./engine.js');
 const CARDS=require('./cards.json');
@@ -17,6 +31,10 @@ const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf('--'+n);return i>=0?args[i+1]:null;};
 const BAND=+(flag('band')||6);
 const CONTROL=args.includes('--control');
+// END = how a run finishes.
+//   'pinned'   shipped rule: both of a seat's meters at a wall (0 or 10).
+//   'fillzero' Xenia 2026-12-03 09:33: any own meter at 10 wins, any own meter at 0 loses.
+const END=flag('end')||'pinned';
 const SEEDS=+(flag('seeds')||40);
 
 const GODS=['apollo','hera','demeter','ares','hermes','chronos'];
@@ -140,9 +158,30 @@ function step(st, choice){
   if(next.armed[seat] && ownWin(next,seat)){ next.score[seat]++; next.armed[seat]=false; event='clean:'+seat; }
   SEATS.forEach(s=>{ if(!ownWin(next,s)) next.armed[s]=true; });
 
+  let ended=false;
+  if(END==='fillzero'){
+    const filled=SEATS.filter(s=>OWN[s].some(m=>next.meters[m]>=10));
+    const zeroed=SEATS.filter(s=>OWN[s].some(m=>next.meters[m]===0));
+    const whyOf=s=>OWN[s].map(m=>m+' '+next.meters[m]).join(', ');
+    if(filled.length===1){
+      next.over={kind:'fill', winner:filled[0], loser:filled[0]==='Zeus'?'Hades':'Zeus', why:whyOf(filled[0])};
+      ended=true;
+    } else if(filled.length===2){
+      next.over={kind:'bothfill', winner:null, loser:null, why:whyOf('Zeus')+' / '+whyOf('Hades')};
+      ended=true;
+    } else if(zeroed.length===1){
+      next.over={kind:'zero', loser:zeroed[0], winner:zeroed[0]==='Zeus'?'Hades':'Zeus', why:whyOf(zeroed[0])};
+      ended=true;
+    } else if(zeroed.length===2){
+      next.over={kind:'bothzero', winner:null, loser:null, why:whyOf('Zeus')+' / '+whyOf('Hades')};
+      ended=true;
+    }
+  }
   const pinned=s=>OWN[s].every(m=>next.meters[m]===0||next.meters[m]===10);
   const ruined=SEATS.filter(pinned);
-  if(ruined.length){
+  if(ended){
+    /* over already set by the fillzero rule */
+  } else if(END==='pinned' && ruined.length){
     const loser=ruined[0];
     next.over={kind:'ruin', loser, winner:SEATS.find(s=>s!==loser)||null,
       why:OWN[loser].map(m=>m+' '+next.meters[m]).join(', ')};
@@ -158,6 +197,10 @@ function step(st, choice){
 // same value the full minimax gives, at a fraction of the nodes (18-card decks).
 function ab(st, alpha, beta){
   if(st.over){
+    if(st.over.kind==='fill'||st.over.kind==='zero'){
+      return (st.over.loser==='Zeus'?-1000:1000) + st.score.Zeus - st.score.Hades;
+    }
+    if(st.over.kind==='bothfill'||st.over.kind==='bothzero') return 0;
     return st.over.kind==='ruin'
       ? (st.over.loser==='Zeus'?-1000:1000) + st.score.Zeus - st.score.Hades
       : st.score.Zeus - st.score.Hades;
@@ -201,6 +244,8 @@ if(!CONTROL){
 }
 
 const byK=Array.from({length:CONTROL?1:7},()=>({games:0,Z:0,H:0,D:0,ruinZ:0,ruinH:0,cards:0}));
+const endSplit={fill:0,zero:0,bothfill:0,bothzero:0,ruin:0,cards:0};
+let turnsSum=0, godsPlayed=0, godCardsTotal=0;
 const totals={games:0,Z:0,H:0,D:0};
 const t0=Date.now();
 for(let mask=0; mask<(CONTROL?1:64); mask++){
@@ -222,18 +267,34 @@ for(let mask=0; mask<(CONTROL?1:64); mask++){
     totals.games++; totals[res]++;
     if(cur.over.kind==='ruin'){ if(cur.over.loser==='Zeus') bucket.ruinZ++; else bucket.ruinH++; }
     if(cur.over.kind==='cards') bucket.cards++;
+    if(endSplit[cur.over.kind]!=null) endSplit[cur.over.kind]++;
+    turnsSum+=cur.turn;
+    // how many of the six god cards were actually reached before the run ended
+    const gBefore=st.queue.Zeus.filter(x=>x.startsWith('god:')).length+st.queue.Hades.filter(x=>x.startsWith('god:')).length;
+    const gAfter=cur.queue.Zeus.filter(x=>x.startsWith('god:')).length+cur.queue.Hades.filter(x=>x.startsWith('god:')).length;
+    godsPlayed+=gBefore-gAfter;
+    godCardsTotal+=CONTROL?0:6;
   }
 }
 const secs=((Date.now()-t0)/1000).toFixed(1);
 
+function splitLine(tag){
+  console.log(tag+' endings: fill '+endSplit.fill+' / zero '+endSplit.zero+
+    ' / bothfill '+endSplit.bothfill+' / bothzero '+endSplit.bothzero+
+    ' / ruin '+endSplit.ruin+' / cards '+endSplit.cards+
+    '   mean turns '+(turnsSum/totals.games).toFixed(2)+
+    (godCardsTotal?'   god cards played '+(100*godsPlayed/godCardsTotal).toFixed(1)+'%':''));
+}
 if(CONTROL){
   const b=byK[0];
-  console.log('control, no god cards, band '+BAND+', '+b.games+' openings: Zeus '+b.Z+' / Hades '+b.H+' / draw '+b.D+'   ('+secs+'s)');
-  console.log('expected from the published base: Zeus 3 / Hades 4 / draw 33');
-  process.exit(b.Z===3 && b.H===4 && b.D===33 ? 0 : 1);
+  console.log('control, no god cards, end '+END+', '+b.games+' openings: Zeus '+b.Z+' / Hades '+b.H+' / draw '+b.D+'   ('+secs+'s)');
+  splitLine('control');
+  if(END==='pinned') console.log('expected from the published base: Zeus 3 / Hades 4 / draw 33');
+  process.exit(END==='pinned' ? (b.Z===3&&b.H===4&&b.D===33?0:1) : 0);
 }
 
 console.log('all '+totals.games+' games: Zeus '+totals.Z+' / Hades '+totals.H+' / draw '+totals.D+'   ('+secs+'s)');
+splitLine('all');
 console.log('');
 console.log('k = gods on Hades | hands Z:H | games | Zeus / Hades / draw | share Z');
 for(let k=0;k<=6;k++){
