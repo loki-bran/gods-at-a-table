@@ -127,28 +127,60 @@ function move(state, choice, cards, by){
   }
   SEATS.forEach(s => { if(!ownWin(next, s)) next.armed[s] = true; });
 
-  // ruin: a seat whose OWN pair is pinned at both walls owns everything or nothing.
-  const pinned = s => OWN[s].every(m => next.meters[m] === 0 || next.meters[m] === 10);
-  const ruined = SEATS.filter(pinned);
-  if(ruined.length){
-    const loser = ruined[0];
-    next.over = { kind: "ruin", loser: loser,
-      winner: SEATS.find(s => s !== loser) || null,
-      why: OWN[loser].map(m => m + " " + next.meters[m]).join(", ") };
-    event = "ruin:" + loser;
+  // rule.end === "fillzero" (Xenia 2026-12-03): any of a seat's OWN meters at 10
+  // wins, any at 0 loses; fill is checked before zero, so one call that fills one own
+  // meter and empties the other pays the fill. Both seats filling or both zeroing on
+  // the same call is a draw (the unruled case). Any other value keeps the pinned rule.
+  let ended = false;
+  if(next.rule && next.rule.end === "fillzero"){
+    const whyOf = s => OWN[s].map(m => m + " " + next.meters[m]).join(", ");
+    const filled = SEATS.filter(s => OWN[s].some(m => next.meters[m] >= 10));
+    const zeroed = SEATS.filter(s => OWN[s].some(m => next.meters[m] === 0));
+    if(filled.length === 1){
+      next.over = { kind: "fill", winner: filled[0],
+        loser: SEATS.find(s => s !== filled[0]) || null, why: whyOf(filled[0]) };
+      ended = true;
+    } else if(filled.length === 2){
+      next.over = { kind: "bothfill", winner: null, loser: null,
+        why: whyOf("Zeus") + " / " + whyOf("Hades") };
+      ended = true;
+    } else if(zeroed.length === 1){
+      next.over = { kind: "zero", loser: zeroed[0],
+        winner: SEATS.find(s => s !== zeroed[0]) || null, why: whyOf(zeroed[0]) };
+      ended = true;
+    } else if(zeroed.length === 2){
+      next.over = { kind: "bothzero", winner: null, loser: null,
+        why: whyOf("Zeus") + " / " + whyOf("Hades") };
+      ended = true;
+    }
+  }
+
+  if(ended){
+    /* over set by rule.end === "fillzero" */
   } else {
-    const left = SEATS.some(s => next.queue[s].length > 0);
-    if(!left){
-      next.over = { kind: "cards", loser: null, winner:
-        next.score.Zeus === next.score.Hades ? null :
-        (next.score.Zeus > next.score.Hades ? "Zeus" : "Hades"),
-        why: "deck empty, " + next.score.Zeus + "-" + next.score.Hades };
-      event = "cards";
+    // ruin: a seat whose OWN pair is pinned at both walls owns everything or nothing.
+    const pinned = s => OWN[s].every(m => next.meters[m] === 0 || next.meters[m] === 10);
+    const ruined = SEATS.filter(pinned);
+    if(ruined.length){
+      const loser = ruined[0];
+      next.over = { kind: "ruin", loser: loser,
+        winner: SEATS.find(s => s !== loser) || null,
+        why: OWN[loser].map(m => m + " " + next.meters[m]).join(", ") };
+      event = "ruin:" + loser;
     } else {
-      const other = SEATS.find(s => s !== g);
-      // rule.passOver lets a seat that still holds cards keep playing when the other deck is
-      // empty. Off by default: the shipped rule alternates until both decks run out.
-      next.seat = (next.rule && next.rule.passOver && !next.queue[other].length) ? g : other;
+      const left = SEATS.some(s => next.queue[s].length > 0);
+      if(!left){
+        next.over = { kind: "cards", loser: null, winner:
+          next.score.Zeus === next.score.Hades ? null :
+          (next.score.Zeus > next.score.Hades ? "Zeus" : "Hades"),
+          why: "deck empty, " + next.score.Zeus + "-" + next.score.Hades };
+        event = "cards";
+      } else {
+        const other = SEATS.find(s => s !== g);
+        // rule.passOver lets a seat that still holds cards keep playing when the other deck is
+        // empty. Off by default: the shipped rule alternates until both decks run out.
+        next.seat = (next.rule && next.rule.passOver && !next.queue[other].length) ? g : other;
+      }
     }
   }
 
