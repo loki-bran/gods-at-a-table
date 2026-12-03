@@ -13,7 +13,7 @@ start.rule=Object.assign({},start.rule,{band});
 const memo=new Map();
 function value(st){
   const key=[st.seat,e.METERS.map(m=>st.meters[m]).join(','),st.queue.Zeus.join(',')+'/'+st.queue.Hades.join(','),st.armed.Zeus+st.armed.Hades,
-    st.over?st.over.kind+':'+st.over.loser:':-'].join('|');
+    st.score.Zeus+','+st.score.Hades,st.over?st.over.kind+':'+st.over.loser:':-'].join('|');
   if(memo.has(key)) return memo.get(key);
   let out;
   if(st.over) out = st.over.kind==='ruin' ? (st.over.loser==='Zeus'?-1000:1000)+st.score.Zeus-st.score.Hades : st.score.Zeus-st.score.Hades;

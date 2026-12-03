@@ -56,11 +56,15 @@ is public on purpose.
 
 ## Correction, 2026-12-03: the memo cache was missing the score
 
-All five search scripts (`solve.js`, `solve_dial.js`, `solve_food.js`, `solve_rope.js`,
-`solve_win.js`) cached a position by the board and not by the score:
+The five search scripts (`solve.js`, `solve_dial.js`, `solve_food.js`, `solve_rope.js`,
+`solve_win.js`) and `position.js` cached a position by the board and not by the score:
 `seat | meters | queues | armed | over`. The engine's terminal value reads the score, so two
 positions that reach the same board by different orders shared one cache slot, and whichever was
-evaluated first answered for both. The second seat found it by reading the key.
+evaluated first answered for both. The second seat found it by reading the key, and named
+`position.js` as the sixth file with the same key; it was the only one left unfixed in the first
+pass. On the two boards this README prints from it (`--moves 6` and `--moves 7`) the values do
+not move, so the omission changed no printed number. It still changed the key, and the key is
+what the next run reads.
 
     $ node memo_collide.js
     key includes the score: false
@@ -500,8 +504,8 @@ breadbasket was already a dead threat on my turn, not something I took away from
 
 ### The same value, two very different boards
 
-Both of my calls at move 6 were worth 0 under optimal play, so minimax could not pick between
-them and the value of the position could not either. `solve_rope.js` measures a different
+Under the old memo key both of my calls at move 6 were worth 0, so minimax looked unable to pick
+between them. With the score in the key `left` is still 0 and `right` is -1. `solve_rope.js` measures a different
 question: Hades has three cards left and two calls each, so eight possible sequences. Hold Zeus
 optimal, let Hades play arbitrarily, and count how those eight runs end. That is how much room
 he has to be wrong. `--moves 5` replays the board as it stood before my call:
@@ -512,15 +516,15 @@ he has to be wrong. `--moves 5` replays the board as it stood before my call:
     minimax value from here: 0
       left  value 0  meters people 9, food 5, faith 3, coin 3
             zeus 5  draw 3  hades 0
-      right value 0  meters people 5, food 5, faith 3, coin 7
+      right value -1  meters people 5, food 5, faith 3, coin 7
             zeus 0  draw 4  hades 4
 
 `left` is the call that never loses to an arbitrary Hades and wins in five of eight of his
 sequences. `right` wins none and loses four. The gain is mechanical: `left` leaves people at 9,
 already over the band, so all three of my remaining cards can go to faith, which is the meter
 that is short. `right` leaves people at 5 and faith at 3, two meters under the line with three
-cards to move both. So the position was worth 0 either way and only one of the two boards makes
-him pay for the next wrong call.
+cards to move both. So `right` was a point worse even before Hades got to be wrong, and only one
+of the two boards makes him pay for the next wrong call.
 
 `--moves 6` replays the board as it stood after move 6, and it prints the mirror image, which
 is the answer to what that call bought:
