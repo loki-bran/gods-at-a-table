@@ -105,3 +105,28 @@ console.log("--- live board, over says deck out: cards left " + rec3.cardsLeft(d
   + ", refused as: " + doctorMsg);
 if(!/^over disagrees with the board: kind cards/.test(doctorMsg || "")) throw new Error("doctored over was not refused: " + doctorMsg);
 console.log("doctor confirmed: over and the board must agree, and the refusal names the kind");
+
+// 4. GUARD BITE. The refusal above only proves that something threw, not that the
+//    corroboration branch is the thing that threw. So delete that one call on a copy and
+//    replay the same doctored board: the row must come back, kind cards, cards still in a
+//    queue. And the two refusals in section 3 have to be literally different strings, or
+//    the guard could be one earlier throw wearing two texts.
+if(openMsg === doctorMsg) throw new Error("the two refusals print the same text: " + openMsg);
+const tmp4 = fs.mkdtempSync(path.join(os.tmpdir(), "noguard-"));
+for(const f of ["engine.js", "cards.json"]) fs.copyFileSync(path.join(__dirname, f), path.join(tmp4, f));
+const recSrc = fs.readFileSync(path.join(__dirname, "record.js"), "utf8");
+const guard = "  corroborate(st);\n";
+if(recSrc.split(guard).length - 1 !== 1) throw new Error("guard target not unique in record.js");
+const recMut = recSrc.replace(guard, "");
+if(recMut === recSrc) throw new Error("guard mutation changed nothing");
+fs.writeFileSync(path.join(tmp4, "record.js"), recMut);
+const rec4 = require(path.join(tmp4, "record.js"));
+let flipped = null, flipErr = null;
+try{ flipped = rec4.row(JSON.parse(JSON.stringify(doctored)), { seed: 7 }); }catch(err){ flipErr = err.message; }
+console.log("--- record.js with `corroborate(st);` deleted, same doctored board: "
+  + (flipErr ? "still refused: " + flipErr
+             : "row returned with kind " + flipped.terminator_kind + " while cards left " + rec4.cardsLeft(doctored)));
+if(flipErr) throw new Error("with the guard deleted the doctored claim should be recorded, not refused: " + flipErr);
+if(flipped.terminator_kind !== "cards") throw new Error("guard-deleted row lost the claimed kind: " + flipped.terminator_kind);
+if(!rec4.cardsLeft(doctored)) throw new Error("the flip board no longer has cards left; the test proves nothing");
+console.log("guard bite confirmed: deleting the corroboration call flips the same board from throw to a cards row");
