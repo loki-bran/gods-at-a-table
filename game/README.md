@@ -28,6 +28,7 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node corpus.js
     node solve_win.js
     node test_terminator.js
+    node record_sweep.js
     node solve_food.js
     node solve_dial.js
     node move.js left --by atsu --note "dm 8000000000..."
@@ -44,7 +45,13 @@ rule instead of editing the numbers under the log. `extract.js` rebuilds `cards.
 the table, both queues and the opening fingerprint. `test_engine.js` runs the nine engine
 checks. `test_terminator.js` builds every finished row through `record.js` and then repeats the
 same 40 openings with the engine's deck-out branch disabled: the second half must go red at the
-record site, because a row's terminator is derived from `over` and nothing else.
+record site, because a row's terminator is derived from `over` and nothing else. Its third
+section doctors the other direction: a live board whose queues are full, carrying
+`over {kind:"cards"}`, must be refused, because `over` is a self-report and the meters and queues
+are the measurement. The same live board with `over:null` is the control, refused for a different
+reason, so a refusal alone does not prove the new branch ran. `record_sweep.js` is the other half:
+6 rule variants x 200 seeds x both first seats = 2400 runs, every finished state built through
+`record.row`, printing refusals (must be 0) and the kind counts.
 `solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
 replays the log from the seed and compares fingerprints. `solve_rope.js` holds one seat
 optimal against the other's arbitrary play and counts how the runs end: it cannot pick a move

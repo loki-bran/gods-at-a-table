@@ -82,3 +82,26 @@ console.log(red);
 if(!/^RED record without terminator/.test(red)) throw new Error("bite did not fail at the record site: " + red);
 if(/cap/i.test(red)) throw new Error("bite message mentions a cap flag: " + red);
 console.log("bite confirmed: the red comes from record.row, no cap flag involved");
+
+// 3. DOCTOR. The same defect one level down, where no real run can reach it: `over` is a
+//    self-report and the board is the measurement. Attach over {kind:"cards"} to an opening
+//    whose queues are full. The record site must refuse the row and name the disagreement.
+//    The live board with an honest over:null is the control: it is refused for a different
+//    reason, so a refusal alone does not prove the corroboration branch ran.
+const rec3 = require(path.join(__dirname, "record.js"));
+const e3 = require(path.join(__dirname, "engine.js"));
+const cards3 = require(path.join(__dirname, "cards.json"));
+const live = e3.init(7 * 7919, cards3, null, RULE);
+let openMsg = null;
+try{ rec3.row(live, { seed: 7 }); }catch(err){ openMsg = err.message; }
+console.log("--- live board, no over: cards left " + rec3.cardsLeft(live)
+  + ", refused as: " + openMsg);
+if(!/^record without terminator: run still open/.test(openMsg || "")) throw new Error("control did not refuse an open board: " + openMsg);
+const doctored = JSON.parse(JSON.stringify(live));
+doctored.over = { kind: "cards", winner: null, loser: null, why: "doctored" };
+let doctorMsg = null;
+try{ rec3.row(doctored, { seed: 7 }); }catch(err){ doctorMsg = err.message; }
+console.log("--- live board, over says deck out: cards left " + rec3.cardsLeft(doctored)
+  + ", refused as: " + doctorMsg);
+if(!/^over disagrees with the board: kind cards/.test(doctorMsg || "")) throw new Error("doctored over was not refused: " + doctorMsg);
+console.log("doctor confirmed: over and the board must agree, and the refusal names the kind");
