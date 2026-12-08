@@ -27,6 +27,7 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node memo_collide.js --with-score
     node corpus.js
     node solve_win.js
+    node test_terminator.js
     node solve_food.js
     node solve_dial.js
     node move.js left --by atsu --note "dm 8000000000..."
@@ -41,7 +42,10 @@ Open a board, then commit moves to it. Every command below prints what it did.
 rule instead of editing the numbers under the log. `extract.js` rebuilds `cards.json` from
 `../game.js` so the printed cards and the engine cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on
 the table, both queues and the opening fingerprint. `test_engine.js` runs the nine engine
-checks. `solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
+checks. `test_terminator.js` builds every finished row through `record.js` and then repeats the
+same 40 openings with the engine's deck-out branch disabled: the second half must go red at the
+record site, because a row's terminator is derived from `over` and nothing else.
+`solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
 replays the log from the seed and compares fingerprints. `solve_rope.js` holds one seat
 optimal against the other's arbitrary play and counts how the runs end: it cannot pick a move
 on value, but it measures how much a wrong call costs the seat that makes it. `solve_risk.js`

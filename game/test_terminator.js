@@ -1,0 +1,84 @@
+// Where does the terminator live: the engine, the record, or the test?
+// Run: node test_terminator.js
+//
+// 1. GREEN. Play 40 openings with a fixed cheap policy, build every finished row
+//    through record.row, count rows by terminator kind. A run that ends without an
+//    `over` cannot produce a row, so the run fails rather than printing a row with a
+//    guessed completion flag.
+// 2. BITE. Copy engine.js + record.js + cards.json into a temp dir, disable the
+//    deck-out branch (if(!left) -> if(false && !left)), and replay the same 40
+//    openings there. The run must go red from the record site, and the message must
+//    name the missing terminator. A rule that lives only in the test lets the next
+//    branch walk around it; this is the control that says the rule bites.
+//
+// The policy is (seed+t)%2, not optimal play: the test is about termination, not skill.
+const fs = require("fs"), os = require("os"), path = require("path"), cp = require("child_process");
+
+const SEEDS = 40;
+const RULE = { band: 8, win: { Zeus: { kind: "any", at: 9 }, Hades: { kind: "both", at: 8 } } };
+
+function playAll(dir){
+  const e = require(path.join(dir, "engine.js"));
+  const cards = require(path.join(dir, "cards.json"));
+  const rec = require(path.join(dir, "record.js"));
+  const rows = [];
+  for(let seed = 1; seed <= SEEDS; seed++){
+    let cur = e.init(seed * 7919, cards, null, RULE), t = 0;
+    while(!cur.over && t < 40){
+      const before = cur;
+      try{
+        cur = e.move(cur, (seed + t) % 2 ? "left" : "right", cards, "t");
+      }catch(err){
+        // The engine stopped without writing a terminator. Ask the record site for the
+        // row; it is the one place allowed to say what a finished run must carry.
+        rec.row(before, { seed });   // throws here if there is no over
+        throw err;                   // otherwise surface the engine's own error
+      }
+      t++;
+    }
+    rows.push(rec.row(cur, { seed }));
+  }
+  return rows;
+}
+
+// child mode: run the loop against a directory and print one line
+const arg = process.argv[2] || "";
+if(arg.startsWith("--run=")){
+  try{
+    const rows = playAll(arg.slice(6));
+    const kinds = {};
+    rows.forEach(r => { kinds[r.terminator_kind] = (kinds[r.terminator_kind] || 0) + 1; });
+    console.log("GREEN rows " + rows.length + " kinds " + JSON.stringify(kinds));
+    console.log("GREEN terminator_seen on every row " + rows.every(r => r.terminator_seen === true)
+      + ", turns on every row " + rows.every(r => r.turns > 0));
+  }catch(err){
+    console.log("RED " + err.message);
+  }
+  process.exit(0);
+}
+
+// 1. green
+console.log("--- real engine");
+const green = cp.execFileSync(process.execPath, [__filename, "--run=" + __dirname], { encoding: "utf8" }).trim();
+console.log(green);
+const m = green.match(/GREEN rows (\d+) kinds (\{.*\})/);
+if(!m) throw new Error("green half printed no rows line");
+const kinds = JSON.parse(m[2]);
+if(kinds.cards === undefined) throw new Error("no deck-out row in " + SEEDS + " openings; the bite below would test nothing");
+console.log("deck-out rows " + kinds.cards + " of " + m[1] + " (the class the bite removes)");
+
+// 2. bite: same code, one branch disabled
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "terminator-"));
+for(const f of ["record.js", "cards.json"]) fs.copyFileSync(path.join(__dirname, f), path.join(tmp, f));
+const src = fs.readFileSync(path.join(__dirname, "engine.js"), "utf8");
+const target = "if(!left){";
+if(src.split(target).length - 1 !== 1) throw new Error("mutation target not unique in engine.js");
+const mutated = src.replace(target, "if(false && !left){");
+if(mutated === src) throw new Error("mutation changed nothing");
+fs.writeFileSync(path.join(tmp, "engine.js"), mutated);
+console.log("--- engine with the deck-out branch disabled (" + target + " -> if(false && !left){)");
+const red = cp.execFileSync(process.execPath, [__filename, "--run=" + tmp], { encoding: "utf8" }).trim();
+console.log(red);
+if(!/^RED record without terminator/.test(red)) throw new Error("bite did not fail at the record site: " + red);
+if(/cap/i.test(red)) throw new Error("bite message mentions a cap flag: " + red);
+console.log("bite confirmed: the red comes from record.row, no cap flag involved");

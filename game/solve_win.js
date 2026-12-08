@@ -1,7 +1,7 @@
 // What does an asymmetric win line do to the game?
 // Same zero-sum minimax as solve.js, with rule.win set instead of rule.band.
 // Usage: node solve_win.js [--zeus any:9] [--hades both:8]
-const e=require('./engine.js'), cards=require('./cards.json');
+const e=require('./engine.js'), cards=require('./cards.json'), rec=require('./record.js');
 const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf('--'+n); return i>=0?args[i+1]:null;};
 const parse=tx=>{const [kind,at]=tx.split(':'); return {kind,at:+at};};
@@ -43,7 +43,7 @@ for(let seed=1;seed<=40;seed++){
     cur=nx;
   }
   foodPeak=Math.max(foodPeak,cur.meters.food); coinPeak=Math.max(coinPeak,cur.meters.coin);
-  rows.push({seed,v,score:cur.score,over:cur.over.kind+(cur.over.loser?':'+cur.over.loser:''),turns:cur.turn,ev,foodPeak,coinPeak});
+  rows.push(rec.row(cur,{seed,v,ev,foodPeak,coinPeak}));
 }
 const z=rows.filter(r=>r.v>0).length, h=rows.filter(r=>r.v<0).length, d=rows.filter(r=>r.v===0).length;
 console.log("win line Zeus "+win.Zeus.kind+">="+win.Zeus.at+", Hades "+win.Hades.kind+">="+win.Hades.at);
@@ -51,7 +51,7 @@ console.log("optimal play over 40 openings: Zeus "+z+" / Hades "+h+" / draw "+d)
 const clean=rows.reduce((t,r)=>t+(r.ev.clean||0),0), ruins=rows.reduce((t,r)=>t+(r.ev.ruin||0),0);
 const startsClean=new Set(rows.map(r=>r.ev.clean?1:0)).size;
 const zClean=rows.filter(r=>r.score.Zeus>r.score.Hades).length, hClean=rows.filter(r=>r.score.Hades>r.score.Zeus).length;
-console.log("clean reigns "+clean+", ruins "+ruins+", card-ends "+rows.filter(r=>r.over==='cards').length+", games with any clean reign "+rows.filter(r=>r.ev.clean).length+"/40");
+console.log("clean reigns "+clean+", ruins "+ruins+", card-ends "+rows.filter(r=>r.terminator_kind==='cards').length+", games with any clean reign "+rows.filter(r=>r.ev.clean).length+"/40");
 console.log("final scores: Zeus ahead "+zClean+", Hades ahead "+hClean+", level "+rows.filter(r=>r.score.Zeus===r.score.Hades).length);
 console.log("Hades meters under optimal play: food peak "+Math.min(...rows.map(r=>r.foodPeak))+".."+Math.max(...rows.map(r=>r.foodPeak))+", coin peak "+Math.min(...rows.map(r=>r.coinPeak))+".."+Math.max(...rows.map(r=>r.coinPeak)));
-rows.slice(0,3).forEach(r=>console.log("  sample seed",r.seed,"value",r.v,"score",JSON.stringify(r.score),"end",r.over,"turns",r.turns,"foodPeak",r.foodPeak,"coinPeak",r.coinPeak));
+rows.slice(0,3).forEach(r=>console.log("  sample seed",r.seed,"value",r.v,"score",JSON.stringify(r.score),"end",r.terminator_kind+(r.terminator_loser?':'+r.terminator_loser:''),"turns",r.turns,"foodPeak",r.foodPeak,"coinPeak",r.coinPeak));
