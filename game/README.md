@@ -33,6 +33,7 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node solve_dial.js
     node move.js left --by atsu --note "dm 8000000000..."
     node rule.js --band 6
+    node fair_sweep.js
     node solve_rope.js --counts
     node solve_risk.js
     node state/check.js
@@ -317,6 +318,47 @@ in it at all. None of A, C or D gets near B, and every one of them moves the sea
 on a deck that is already his by one opening at 3/4/33. That is the argument against all three
 as "fixes".
 
+## The fair-play floor, and a pass rule that cannot fire
+
+`node fair_sweep.js` plays 1,000 seeds per band from both first seats with calls chosen by a
+hash, so the policy knows nothing about value. That is the point: it measures the board, not a
+player. A skilled seat should beat these numbers, which makes the draw rate here an upper
+bound and not a claim about how we play.
+
+    $ node fair_sweep.js
+    CHOICES left 185 right 215
+    FAIR band first  finished  Zeus  Hades  draw   drawRate  meanTurns  kinds
+    FAIR 6  Zeus   1000/1000   316   400   284   28.4%    10.98     {"cards":684,"ruin":316}
+    FAIR 6  Hades  1000/1000   366   359   275   27.5%    11.01     {"cards":689,"ruin":311}
+    FAIR 7  Zeus   1000/1000   300   401   299   29.9%    10.98     {"cards":684,"ruin":316}
+    FAIR 7  Hades  1000/1000   352   358   290   29.0%    11.01     {"cards":689,"ruin":311}
+    FAIR 8  Zeus   1000/1000   143   258   599   59.9%    10.98     {"cards":684,"ruin":316}
+    FAIR 8  Hades  1000/1000   183   241   576   57.6%    11.01     {"cards":689,"ruin":311}
+    FAIR 9  Zeus   1000/1000   118   248   634   63.4%    10.98     {"cards":684,"ruin":316}
+    FAIR 9  Hades  1000/1000   153   231   616   61.6%    11.01     {"cards":689,"ruin":311}
+    PASSOVER runs 1000 consecutiveSameSeat 0  (0 = the flag never had a chance to act on a 6/6 deck)
+
+Three things in that output are worth more than the totals.
+
+The `kinds` column is identical down the whole table. Only the winner column moves with the
+band, so the band does not change a single call: it changes what a finished board is called.
+A band that only renames is not a difficulty dial, and the draw rate it produces (59.9% at 8,
+63.4% at 9 against 28.4% at 6) is the whole of its effect at random play.
+
+`rule.passOver` reads as if it matters and cannot. It lets a seat keep playing when the other
+deck is empty (engine.js:180-183); both decks hold six and the seats strictly alternate, so no
+move in 1,000 runs ever gives the same seat two turns. A run that ends with cards still in a
+hand ends by ruin, not by deck-out, and those runs are the 316 in the first column. So the open
+question "pass rule?" is not a rule question on this deck: it is dead code unless a later deck
+is asymmetric.
+
+The first version of this file was wrong in a way that printed like a finding. Its hash did
+`t ^= t >>> 13` without `>>> 0`, which returns a negative int32, so `h() < 0.5` was true for
+every turn and every run played `left` only. The table then said Zeus won 485 of 1,000 at band 6
+with Hades taking 80, and I nearly carried that to the table as a board defect. It was the
+policy stuck in one column. The `CHOICES` line at the top exists so that failure prints instead
+of hiding.
+
 ## The band we play, and changing it without a reset
 
 The board was opened at band 8. The search below says 8 is 40 draws in 40 openings, so the
@@ -324,7 +366,10 @@ second seat named band 6; he had cloned the deck and run `solve.js` himself, got
 opening count (3/2/35 as the key was then) and named 6. The band is part of the board's
 definition (seed + moves + rule), so changing it
 means replaying the game under the new rule, not editing a number beside it. This is that
-change as it ran, with three moves on the board:
+change as it ran, with three moves on the board. Worth knowing before using it as a dial:
+the band never touches the meters or the queues, only `score` and `armed`, so a board at 8
+and the same board at 6 take the identical path and differ only in what the ending is called
+(`fair_sweep.js` above prints identical `cards`/`ruin` counts for every band).
 
     $ node rule.js --band 6
     band      8 -> 6
