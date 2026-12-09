@@ -1,4 +1,4 @@
-// Is the board fair between the seats, and what can rule.passOver ever do?
+// Is the board fair between the seats, and can either deck ever run out early?
 // Run: node fair_sweep.js
 //
 // Wrong move, kept because it produced two published-looking tables before I caught it:
@@ -43,18 +43,24 @@ console.log("FAIR band first  finished  Zeus  Hades  draw   drawRate  meanTurns 
     + "   " + (100*d/f).toFixed(1) + "%    " + (turns/f).toFixed(2) + "     " + JSON.stringify(kinds));
 }));
 
-// rule.passOver lets a seat keep playing when the other deck is empty. Both decks hold six
-// cards and seats alternate, so the branch can only be reached if one queue empties while the
-// other still holds cards. Count the moves where the same seat plays twice in a row.
-let fired = 0;
+// The engine alternates unconditionally now, so the only way a seat could be asked for a card
+// from an empty deck is one deck emptying before the other. Both queues are built from the same
+// card list filtered by god, so they start equal and shrink one card at a time. Check both
+// halves instead of trusting the comment: the decks really do start equal, and the plain rule
+// really does never give one seat two moves in a row.
+let unequal = 0, same = 0;
 for(let seed=1; seed<=SEEDS; seed++){
-  let cur = e.init(seed, cards, "Zeus", { band: 8, passOver: true }), t = 0;
+  const st0 = e.init(seed, cards, "Zeus", { band: 8 });
+  if(st0.queue.Zeus.length !== st0.queue.Hades.length) unequal++;
+  let cur = st0, t = 0;
   while(!cur.over && t < 400){
     const n = cur.log.length;
-    if(n >= 2 && cur.log[n-1].seat === cur.log[n-2].seat) fired++;
+    if(n >= 2 && cur.log[n-1].seat === cur.log[n-2].seat) same++;
     cur = e.move(cur, h(seed * 1009 + t) < 0.5 ? "left" : "right", cards, "sweep");
     t++;
   }
 }
-console.log("PASSOVER runs " + SEEDS + " consecutiveSameSeat " + fired
-  + "  (0 = the flag never had a chance to act on a 6/6 deck)");
+console.log("LOCKSTEP decks " + SEEDS + " unequal " + unequal
+  + "  (0 = neither deck can empty while the other still holds cards)");
+console.log("ALTERNATION runs " + SEEDS + " consecutiveSameSeat " + same
+  + "  (0 = the plain rule never gives one seat two moves in a row)");

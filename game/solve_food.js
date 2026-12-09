@@ -23,19 +23,26 @@ function run(mode){
   const cards=cardsFor(mode), dbl=(mode==='B');
   const memo=new Map();
   const keyOf=st=>[st.seat,e.METERS.map(m=>st.meters[m]).join(','),st.queue.Zeus.join(',')+'/'+st.queue.Hades.join(','),st.armed.Zeus+st.armed.Hades,st.score.Zeus+','+st.score.Hades,st.over?st.over.kind+':'+st.over.loser:':-'].join('|');
-  function hd(st,a,b){ const s1=e.move(st,a,cards,'t'); if(s1.over) return s1; const s2=clone(s1); s2.seat='Hades'; return e.move(s2,b,cards,'t'); }
+  // B burns Hades' clock twice as fast, so his deck empties while Zeus still holds cards. The
+  // shipped engine alternates and would ask the empty seat for a card, so this variant -- the
+  // one that creates the asymmetry -- owns the ruling: the seat with cards keeps playing.
+  let fires=0;
+  const keep=st=>{ if(st&&!st.over&&!st.queue[st.seat].length){
+      const o=st.seat==='Zeus'?'Hades':'Zeus'; if(st.queue[o].length){ st.seat=o; fires++; } } return st; };
+  const mv=(st,ch)=>keep(e.move(st,ch,cards,'t'));
+  function hd(st,a,b){ const s1=mv(st,a); if(s1.over) return s1; const s2=clone(s1); s2.seat='Hades'; return mv(s2,b); }
   function value(st){
     const k=keyOf(st); if(memo.has(k)) return memo.get(k);
     let out;
     if(st.over){ out = st.over.kind==='ruin' ? (st.over.loser==='Zeus'?-1000:1000)+st.score.Zeus-st.score.Hades : st.score.Zeus-st.score.Hades; }
     else if(dbl && st.seat==='Hades'){ const vs=[]; for(const a of ['left','right']) for(const b of ['left','right']) vs.push(value(hd(st,a,b))); out=Math.min(...vs); }
-    else { const vs=['left','right'].map(ch=>value(e.move(st,ch,cards,'t'))); out = st.seat==='Zeus'?Math.max(...vs):Math.min(...vs); }
+    else { const vs=['left','right'].map(ch=>value(mv(st,ch))); out = st.seat==='Zeus'?Math.max(...vs):Math.min(...vs); }
     memo.set(k,out); return out;
   }
   const rows=[];
   for(let seed=1;seed<=40;seed++){
     memo.clear();
-    const st=e.init(seed*7919,cards,null,{band:BAND, passOver:dbl});
+    const st=e.init(seed*7919,cards,null,{band:BAND});
     const v=value(st);
     let cur=st, ev={}, foodPeak=5;
     while(!cur.over){
@@ -46,7 +53,7 @@ function run(mode){
         for(const a of ['left','right']) for(const b of ['left','right']){ const s=hd(cur,a,b); if(!best||value(s)<=value(best)) best=s; }
         nx=best;
       } else {
-        const a=['left','right'].map(ch=>[ch,e.move(cur,ch,cards,'t')]);
+        const a=['left','right'].map(ch=>[ch,mv(cur,ch)]);
         nx=(cur.seat==='Zeus'?a.reduce((x,y)=>value(y[1])>=value(x[1])?y:x):a.reduce((x,y)=>value(y[1])<=value(x[1])?y:x))[1];
         if(cur.seat==='Hades'){ const id=cur.queue.Hades[0], ch=cur.queue.Hades[0]&&nx.log[nx.log.length-1].choice; }
       }
@@ -62,6 +69,7 @@ function run(mode){
     rows.push({seed,v,score:cur.score,turns:cur.turn,ev,foodPeak,branch,
       ruin: cur.over.kind==='ruin'?1:0, over: cur.over.kind});
   }
+  rows.fires=fires;
   return rows;
 }
 function row(label,rows){
@@ -74,7 +82,7 @@ function row(label,rows){
   const h4l=rows.reduce((t,r)=>t+(r.branch['hades-4/left']||0),0);
   const ruins=rows.reduce((t,r)=>t+(r.ruin||0),0);
   const scores=rows.map(r=>r.score.Hades+":"+r.score.Zeus).filter((v,i,a)=>a.indexOf(v)===i).join(" ");
-  console.log(label.padEnd(4),"Zeus "+z+"  Hades "+h+"  draw "+d+"  | clean reigns "+clean+" in "+gamesClean+"/40 games  | food peak "+fp+"  | turns "+turns+"  | ruins "+ruins+"  | hades-4/left "+h4l+"  | scores H:Z "+scores);
+  console.log(label.padEnd(4),"Zeus "+z+"  Hades "+h+"  draw "+d+"  | clean reigns "+clean+" in "+gamesClean+"/40 games  | food peak "+fp+"  | turns "+turns+"  | ruins "+ruins+"  | hades-4/left "+h4l+"  | keep "+rows.fires+"  | scores H:Z "+scores);
   return {z,h,d,clean,gamesClean,fp,turns,h4l,ruins};
 }
 const baseR=run('base'), a=run('A'), b=run('B'), c=run('C'), d=run('D');

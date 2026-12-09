@@ -9,13 +9,13 @@ const e = require("./engine.js");
 const cards = require("./cards.json");
 const rec = require("./record.js");
 
+// Four rules, not six: {band:8} and {band:8,passOver:true} (and the fillzero pair) produced
+// 400/400 identical states with the flag on and off, so the pass entries were aliases.
 const RULES = [
   { band: 8 },
   { band: 7 },
   { band: 9 },
-  { band: 8, end: "fillzero" },
-  { band: 8, passOver: true },
-  { band: 8, end: "fillzero", passOver: true }
+  { band: 8, end: "fillzero" }
 ];
 const SEEDS = 200;
 

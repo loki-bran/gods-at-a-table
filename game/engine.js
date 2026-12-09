@@ -38,6 +38,10 @@ function init(seed, cards, first, rule){
   rule = rule || { band: 8 };
   const r = rng(seed);
   const queue = {};
+  // Both decks are built from the same card list filtered by god, so they hold the same number
+  // of cards and alternate in lockstep: one seat can never run out while the other still holds
+  // cards. If the deck sizes ever differ, the empty-other case stops being unreachable and needs
+  // an explicit ruling (who plays, and what `over` says) at that point.
   SEATS.forEach(g => { queue[g] = shuffle(cards.filter(c => c.god === g), r).map(c => c.id); });
   const meters = {};
   METERS.forEach(m => { meters[m] = 5; });
@@ -177,9 +181,7 @@ function move(state, choice, cards, by){
         event = "cards";
       } else {
         const other = SEATS.find(s => s !== g);
-        // rule.passOver lets a seat that still holds cards keep playing when the other deck is
-        // empty. Off by default: the shipped rule alternates until both decks run out.
-        next.seat = (next.rule && next.rule.passOver && !next.queue[other].length) ? g : other;
+        next.seat = other;
       }
     }
   }

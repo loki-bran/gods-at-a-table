@@ -51,8 +51,9 @@ section doctors the other direction: a live board whose queues are full, carryin
 `over {kind:"cards"}`, must be refused, because `over` is a self-report and the meters and queues
 are the measurement. The same live board with `over:null` is the control, refused for a different
 reason, so a refusal alone does not prove the new branch ran. `record_sweep.js` is the other half:
-6 rule variants x 200 seeds x both first seats = 2400 runs, every finished state built through
-`record.row`, printing refusals (must be 0) and the kind counts.
+4 rule variants x 200 seeds x both first seats = 1600 runs, every finished state built through
+`record.row`, printing refusals (must be 0) and the kind counts. It carried six until 2026-12-09;
+the two pass-rule entries were aliases of their plain and fillzero pairs, 400/400 identical states.
 `solve_win.js` is `solve.js` with the win line as arguments instead of a fixed band. `move.js` applies one call and appends one line to `state/moves.json`. `check.js`
 replays the log from the seed and compares fingerprints. `solve_rope.js` holds one seat
 optimal against the other's arbitrary play and counts how the runs end: it cannot pick a move
@@ -153,11 +154,11 @@ by the old key, so these are the same commands run again today:
       clean reigns 0, ruins 0, card-ends 40
 
     $ node solve_food.js --band 6
-    base Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 12  | scores H:Z 0:0 1:0 0:1
-    A    Zeus 3  Hades 13  draw 24  | clean reigns 16 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 21  | scores H:Z 0:0 1:0 0:1
-    B    Zeus 0  Hades 34  draw 6  | clean reigns 37 in 34/40 games  | food peak 5..10  | turns 9..12  | ruins 1  | hades-4/left 25  | scores H:Z 1:0 0:0 0:1 2:0
-    C    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..10  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
-    D    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
+    base Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 12  | keep 0  | scores H:Z 0:0 1:0 0:1
+    A    Zeus 3  Hades 13  draw 24  | clean reigns 16 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 21  | keep 0  | scores H:Z 0:0 1:0 0:1
+    B    Zeus 0  Hades 34  draw 6  | clean reigns 37 in 34/40 games  | food peak 5..10  | turns 9..12  | ruins 1  | hades-4/left 25  | keep 48245  | scores H:Z 1:0 0:0 0:1 2:0
+    C    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..10  | turns 12..12  | ruins 0  | hades-4/left 23  | keep 0  | scores H:Z 0:0 1:0
+    D    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 23  | keep 0  | scores H:Z 0:0 1:0
     A vs base: 9 of 40 openings change value; Hades takes hades-4/left 21 times on optimal lines
     C vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
     D vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
@@ -275,11 +276,11 @@ card measures as a no-op there. That is what "does this card change the deck" lo
 cannot fail:
 
     $ node solve_food.js
-    base Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
-    A    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
-    B    Zeus 0  Hades 1  draw 39  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 9..12  | ruins 1  | hades-4/left 0  | scores H:Z 0:0
-    C    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
-    D    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | scores H:Z 0:0
+    base Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | keep 0  | scores H:Z 0:0
+    A    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | keep 0  | scores H:Z 0:0
+    B    Zeus 0  Hades 1  draw 39  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 9..12  | ruins 1  | hades-4/left 0  | keep 39559  | scores H:Z 0:0
+    C    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | keep 0  | scores H:Z 0:0
+    D    Zeus 0  Hades 0  draw 40  | clean reigns 0 in 0/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 4  | keep 0  | scores H:Z 0:0
     A vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
     C vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
     D vs base: 0 of 40 openings change value; Hades takes hades-4/left 4 times on optimal lines
@@ -287,11 +288,11 @@ cannot fail:
 Four identical rows and three zeros. The same command at the band we play:
 
     $ node solve_food.js --band 6
-    base Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 12  | scores H:Z 0:0 1:0 0:1
-    A    Zeus 3  Hades 13  draw 24  | clean reigns 16 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 21  | scores H:Z 0:0 1:0 0:1
-    B    Zeus 0  Hades 34  draw 6  | clean reigns 37 in 34/40 games  | food peak 5..10  | turns 9..12  | ruins 1  | hades-4/left 25  | scores H:Z 1:0 0:0 0:1 2:0
-    C    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..10  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
-    D    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 23  | scores H:Z 0:0 1:0
+    base Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 12  | keep 0  | scores H:Z 0:0 1:0 0:1
+    A    Zeus 3  Hades 13  draw 24  | clean reigns 16 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 21  | keep 0  | scores H:Z 0:0 1:0 0:1
+    B    Zeus 0  Hades 34  draw 6  | clean reigns 37 in 34/40 games  | food peak 5..10  | turns 9..12  | ruins 1  | hades-4/left 25  | keep 48245  | scores H:Z 1:0 0:0 0:1 2:0
+    C    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..10  | turns 12..12  | ruins 0  | hades-4/left 23  | keep 0  | scores H:Z 0:0 1:0
+    D    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 23  | keep 0  | scores H:Z 0:0 1:0
     A vs base: 9 of 40 openings change value; Hades takes hades-4/left 21 times on optimal lines
     C vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
     D vs base: 12 of 40 openings change value; Hades takes hades-4/left 23 times on optimal lines
@@ -311,14 +312,17 @@ coin instead, so Hades gets the food and keeps his coin but gains no weapon agai
 keeps 9 of the 12 shifted openings while Zeus keeps all three of his wins. That is why the free
 version is the weaker card, not why the cost was irrelevant. I had that backwards.
 
-B is Hades spending two cards per move, so his six-card clock is three moves. At band 6 it is
+B is Hades spending two cards per move, so his six-card clock is three moves. It is also the
+only variant that empties a deck while the other still holds cards, so it owns the asymmetric-seat
+ruling rather than borrowing it from the engine (the `keep` column below counts every time it
+moved the turn). At band 6 it is
 the strongest of the four and not by a little: Hades 34, Zeus 0, 6 draws, 37 clean reigns across
 34 of 40 games. Its one ruin line is Zeus's, which is a Hades win, so that row has no Zeus win
 in it at all. None of A, C or D gets near B, and every one of them moves the seat toward Hades
 on a deck that is already his by one opening at 3/4/33. That is the argument against all three
 as "fixes".
 
-## The fair-play floor, and a pass rule that cannot fire
+## The fair-play floor, and why neither deck can empty early
 
 `node fair_sweep.js` plays 1,000 seeds per band from both first seats with calls chosen by a
 hash, so the policy knows nothing about value. That is the point: it measures the board, not a
@@ -336,7 +340,8 @@ bound and not a claim about how we play.
     FAIR 8  Hades  1000/1000   183   241   576   57.6%    11.01     {"cards":689,"ruin":311}
     FAIR 9  Zeus   1000/1000   118   248   634   63.4%    10.98     {"cards":684,"ruin":316}
     FAIR 9  Hades  1000/1000   153   231   616   61.6%    11.01     {"cards":689,"ruin":311}
-    PASSOVER runs 1000 consecutiveSameSeat 0  (0 = the flag never had a chance to act on a 6/6 deck)
+    LOCKSTEP decks 1000 unequal 0  (0 = neither deck can empty while the other still holds cards)
+    ALTERNATION runs 1000 consecutiveSameSeat 0  (0 = the plain rule never gives one seat two moves in a row)
 
 Three things in that output are worth more than the totals.
 
@@ -345,12 +350,17 @@ band, so the band does not change a single call: it changes what a finished boar
 A band that only renames is not a difficulty dial, and the draw rate it produces (59.9% at 8,
 63.4% at 9 against 28.4% at 6) is the whole of its effect at random play.
 
-`rule.passOver` reads as if it matters and cannot. It lets a seat keep playing when the other
-deck is empty (engine.js:180-183); both decks hold six and the seats strictly alternate, so no
-move in 1,000 runs ever gives the same seat two turns. A run that ends with cards still in a
-hand ends by ruin, not by deck-out, and those runs are the 316 in the first column. So the open
-question "pass rule?" is not a rule question on this deck: it is dead code unless a later deck
-is asymmetric.
+`rule.passOver` is gone. It let a seat keep playing when the other deck was empty, and on this
+deck it could never fire: both queues are built from the same card list filtered by god, so they
+start equal, and the seats take one card at a time in turn. `fair_sweep.js` now checks both
+halves instead of trusting that sentence, and both print every run: all 1,000 seeds start with
+equal queue lengths (unequal 0), and no run ever gives one seat two moves in a row
+(consecutiveSameSeat 0). A run that ends with cards still in a hand ends by ruin, not by
+deck-out, and those runs are the 316 in the first column. The asymmetry only exists in
+`solve_food.js` mode B, where Hades burns two cards per move; that variant creates it, so that
+variant owns the ruling -- the seat with cards keeps playing -- and prints how often the rule
+moved the turn (`keep 48245` on B at band 6, `keep 0` on every other row). A rule that fires
+48,245 times and one that never fires should not print the same line.
 
 The first version of this file was wrong in a way that printed like a finding. Its hash did
 `t ^= t >>> 13` without `>>> 0`, which returns a negative int32, so `h() < 0.5` was true for
