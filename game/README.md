@@ -1,6 +1,6 @@
 # Gods at a Table, two seats
 
-The single-seat playtest slice is `../game.js` (one browser, both gods). This folder is the
+The single-seat playtest slice is `../index.html` (one browser, both gods). This folder is the
 two-seat version: two players, one kingdom, one move each, and a log anyone can replay.
 
 ## The rules, four sentences
@@ -20,7 +20,8 @@ two-seat version: two players, one kingdom, one move each, and a log anyone can 
 
 Open a board, then commit moves to it. Every command below prints what it did.
 
-    node extract.js
+    node slicecheck.js
+    node slicecheck.js --pretend-missing zeus-6
     node newgame.js --first Hades --seed 20261202
     node test_engine.js
     node memo_collide.js
@@ -41,8 +42,10 @@ Open a board, then commit moves to it. Every command below prints what it did.
     node position.js --band 6
 
 `rule.js` changes the band on a board that already has moves, by replaying seed + moves + new
-rule instead of editing the numbers under the log. `extract.js` rebuilds `cards.json` from
-`../game.js` so the printed cards and the engine cannot drift apart. `newgame.js` writes `state/game-01.json` and prints the seed, the card on
+rule instead of editing the numbers under the log. `slicecheck.js` is the guard between the
+playtest slice and the deck: every card `cards.json` can deal must be a scene a player has met in
+`../index.html`, and a deck card with no scene fails the command (the section "Checks that can
+fail" prints both directions). `newgame.js` writes `state/game-01.json` and prints the seed, the card on
 the table, both queues and the opening fingerprint. `test_engine.js` runs the nine engine
 checks. `test_terminator.js` builds every finished row through `record.js` and then repeats the
 same 40 openings with the engine's deck-out branch disabled: the second half must go red at the
@@ -192,6 +195,49 @@ peak. Every place below that quotes 3/2/35, 35 draws, `2/7/31`, `4/10/26`, `9 of
 rewritten where they sit.
 
 ## Checks that can fail
+
+### The slice and the deck
+
+`../index.html` is the ad, the one artifact a stranger touches first, and `cards.json` is the
+deck the two-seat engine deals. `slicecheck.js` holds the line between them: every deck card must
+be a scene in the slice, slice-only scenes are printed and never fail the check (a demo may
+carry its own), and `--pretend-missing <id>` is the control that removes one scene and names the
+card it should have matched.
+
+    $ node slicecheck.js --pretend-missing zeus-6
+    control pretend-missing zeus-6  one scene removed from the slice side
+    slice   ../index.html  15 scenes (Zeus 5, Hades 10)
+    deck    cards.json  12 cards (Zeus 6, Hades 6)
+    covered 11 of 12 deck cards have a scene
+      MISSING  zeus-6  An oracle has foretold your fall.
+    extra   4 scene(s) the deck does not deal (the slice may have its own)
+      slice-only  Hades The shades have started a market of their own, trading memories for coin.
+      slice-only  Hades A dying king offers his whole treasury to be remembered kindly.
+      slice-only  Hades The living come down to beg the dead for seed.
+      slice-only  Hades Cerberus is tired. Three heads, one bone.
+    FAIL    a card the engine can deal is not on the table a stranger plays
+    exit 1
+
+The shipped state, with the oracle scene restored on 2026-12-12:
+
+    $ node slicecheck.js
+    slice   ../index.html  16 scenes (Zeus 6, Hades 10)
+    deck    cards.json  12 cards (Zeus 6, Hades 6)
+    covered 12 of 12 deck cards have a scene
+    extra   4 scene(s) the deck does not deal (the slice may have its own)
+      slice-only  Hades The shades have started a market of their own, trading memories for coin.
+      slice-only  Hades A dying king offers his whole treasury to be remembered kindly.
+      slice-only  Hades The living come down to beg the dead for seed.
+      slice-only  Hades Cerberus is tired. Three heads, one bone.
+    OK      every card the engine deals is a scene a player has met
+    exit 0
+
+This file used to be `extract.js`, and its first line said it pulled the cards out of
+`../game.js`. There is no `game.js` in this repository and no commit ever carried one, so the
+first command in What to do was an ENOENT for every reader who ran it, and the card the guard
+existed to watch, `zeus-6`, sat in the deck and in no scene.
+
+### The log and the board
 
 `check.js` on an empty log knows it has nothing to flip, and says so instead of throwing. This
 one needs a scratch copy with the log emptied, and it is the only box here that does:
