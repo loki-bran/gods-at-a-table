@@ -35,7 +35,7 @@ function shuffle(a, r){
 // cards: array of {id, god, text, left:{t,fx}, right:{t,fx}}
 function init(seed, cards, first, rule){
   first = first || "Zeus";
-  rule = rule || { band: 8 };
+  rule = checkRule(rule || { band: 8 });
   const r = rng(seed);
   const queue = {};
   // Both decks are built from the same card list filtered by god, so they hold the same number
@@ -72,6 +72,35 @@ function currentCard(state, cards){
 // rule.win lets the seats hold different lines, e.g. Hades both at 8 while Zeus takes
 // the reign with either of his at 9. Kept separate from `armed` so re-arming and
 // scoring read the same predicate.
+// A rule in the wrong shape used to play as something it was not: an unknown `kind` fell
+// through to "both", `win: true` fell through to the band, a seat that is not Zeus or Hades
+// was ignored, and a missing `at` compared the meters against undefined, so the line could
+// never be reached and nothing said so. Refuse by name here, from init, so a config that
+// cannot win is an error message and not a bad row.
+function checkRule(rule){
+  const bad = m => { throw new Error("rule: " + m); };
+  if(rule === null || typeof rule !== "object" || Array.isArray(rule))
+    bad("must be an object, got " + JSON.stringify(rule));
+  if(rule.band !== undefined && !(Number.isInteger(rule.band) && rule.band >= 1 && rule.band <= 10))
+    bad("band must be an integer 1..10, got " + JSON.stringify(rule.band));
+  const w = rule.win;
+  if(w === undefined) return rule;
+  if(w === null || typeof w !== "object" || Array.isArray(w))
+    bad("win must be an object keyed by seat ({Zeus: {kind, at}}), got " + JSON.stringify(w));
+  Object.keys(w).forEach(k => { if(!SEATS.includes(k)) bad("win has no seat " + JSON.stringify(k)); });
+  SEATS.forEach(g => {
+    const line = w[g];
+    if(line === undefined) return; // a seat with no line of its own keeps the band
+    if(line === null || typeof line !== "object")
+      bad("win." + g + " must be {kind, at}, got " + JSON.stringify(line));
+    if(line.kind !== "any" && line.kind !== "both")
+      bad("win." + g + ".kind must be \"any\" or \"both\", got " + JSON.stringify(line.kind));
+    if(!Number.isInteger(line.at) || line.at < 1 || line.at > 10)
+      bad("win." + g + ".at must be an integer 1..10, got " + JSON.stringify(line.at));
+  });
+  return rule;
+}
+
 function ownWin(state, g){
   const rule = state.rule || {};
   const w = rule.win && rule.win[g];
@@ -210,5 +239,5 @@ function replay(initial, moves, cards){
   return s;
 }
 
-const API = { METERS, OWN, SEATS, rng, init, currentCard, move, replay, fingerprint, canonical, ownWin };
+const API = { METERS, OWN, SEATS, rng, checkRule, init, currentCard, move, replay, fingerprint, canonical, ownWin };
 if(typeof module !== "undefined") module.exports = API;
