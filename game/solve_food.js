@@ -42,7 +42,7 @@ function run(mode){
   const rows=[];
   for(let seed=1;seed<=40;seed++){
     memo.clear();
-    const st=e.init(seed*7919,cards,null,{band:BAND});
+    const st=e.init(seed*7919,cards,"Zeus",{band:BAND});
     const v=value(st);
     let cur=st, ev={}, foodPeak=5;
     while(!cur.over){
@@ -85,6 +85,7 @@ function row(label,rows){
   console.log(label.padEnd(4),"Zeus "+z+"  Hades "+h+"  draw "+d+"  | clean reigns "+clean+" in "+gamesClean+"/40 games  | food peak "+fp+"  | turns "+turns+"  | ruins "+ruins+"  | hades-4/left "+h4l+"  | keep "+rows.fires+"  | scores H:Z "+scores);
   return {z,h,d,clean,gamesClean,fp,turns,h4l,ruins};
 }
+console.log('first seat Zeus only: this script does not yet deal both chairs (solve_win.js and solve.js do)');
 const baseR=run('base'), a=run('A'), b=run('B'), c=run('C'), d=run('D');
 row('base',baseR); const ra=row('A',a); row('B',b); row('C',c); row('D',d);
 for(const [n,rs] of [['A',a],['C',c],['D',d]]){

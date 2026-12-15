@@ -28,7 +28,7 @@ function run(cards, band){
   const rows=[];
   for(let seed=1;seed<=40;seed++){
     memo.clear();
-    const st=e.init(seed*7919,cards,null,{band});
+    const st=e.init(seed*7919,cards,"Zeus",{band});
     const v=value(st);
     let cur=st, foodPeak=5;
     const branch={};
@@ -60,6 +60,7 @@ function line(label,rows){
   return rows;
 }
 
+console.log('first seat Zeus only: this script does not yet deal both chairs (solve_win.js and solve.js do)');
 for(const band of [6,8]){
   const b=line('band '+band+' base',run(cardsFor('base'),band));
   const ins=line('band '+band+' inside',run(cardsFor('inside'),band));

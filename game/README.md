@@ -856,6 +856,10 @@ bored than play a deck where the repair is the argument.
 
 ## Before the build day: the band sets the tilt as well as the draw count
 
+**Superseded, 2026-12-15:** the two `solve_win.js` rows below and the sentence that reads the
+tilt as the deck's are one chair's numbers. The correction at the end of this file re-runs them
+from both seats; read that section first and this one for the history.
+
 Two numbers were already printed above and now sit next to each other as an argument. The
 default win line is `both>=band`, and at band 6 it gives 3 / 4 / 33: a game that decides in 7
 of 40 openings. The one-meter dial gives 39 / 0 / 1 and 0 / 38 / 2: a game that decides in 40
@@ -892,3 +896,99 @@ together, or should both seats sit on `both>=band` and the asymmetry move into t
 it can be counted in 40 openings? The first is a rule that decides by construction and prints
 39-0. The second is a deck problem with two measured candidates at 21-5 and 20-5, and a draw
 rate of about one game in three. Both are printed above; neither is argued.
+
+## Correction, 2026-12-15: those openings were one chair
+
+The rows above were measured with the first seat unset. `solve_win.js` called
+`e.init(seed*7919,cards,first,rule)` with `first` never passed, and `engine.js:37` reads
+`first = first || "Zeus"`. So "40 openings" was 40 Zeus-first deals, and the same 40 deals from
+the other chair were never run. Atsu read the call out of the solver, ran the other seat cold,
+and printed 7 / 25 / 8 at band 5 against my 21 / 5 / 14. Both rows are true. Neither is the deck.
+
+The flag exists now and both chairs are the default, so the plain command cannot print a
+one-chair row without saying whose it is:
+
+    $ node solve_win.js --zeus both:5 --hades both:5
+    win line Zeus both>=5, Hades both>=5
+    first Zeus  optimal play over 40 deals: Zeus 21 / Hades 5 / draw 14
+                 clean reigns 97, ruins 0, card-ends 40, games with any clean reign 40/40
+    first Hades optimal play over 40 deals: Zeus 7 / Hades 25 / draw 8
+                 clean reigns 76, ruins 0, card-ends 40, games with any clean reign 40/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 28 / Hades 30 / draw 22
+                final scores: Zeus ahead 28, Hades ahead 30, level 22
+      sample first Zeus seed 1 value -1 score {"Zeus":1,"Hades":2} end cards turns 12 foodPeak 5 coinPeak 10
+      sample first Zeus seed 2 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample first Zeus seed 3 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+
+The `first Zeus` half is the old row to the opening, which is the control: the change is a label
+and a second measurement, not a new search. The pooled row is the deck with the chair cancelled,
+and the `--first Zeus` flag still reproduces the number this file printed before today.
+
+The same flag on the band search, which had the same unset argument:
+
+    $ node solve.js
+    band 6+ first Zeus : optimal play gives Zeus 3 / Hades 4 / draw 33 out of 40 deals
+    band 6+ first Hades: optimal play gives Zeus 0 / Hades 20 / draw 20 out of 40 deals
+    band 6+ pooled 2 chairs: Zeus 3 / Hades 24 / draw 53 out of 80 games
+      clean reigns 29, ruins 0, card-ends 80
+    band 7+ first Zeus : optimal play gives Zeus 3 / Hades 3 / draw 34 out of 40 deals
+    band 7+ first Hades: optimal play gives Zeus 0 / Hades 20 / draw 20 out of 40 deals
+    band 7+ pooled 2 chairs: Zeus 3 / Hades 23 / draw 54 out of 80 games
+      clean reigns 28, ruins 0, card-ends 80
+    band 8+ first Zeus : optimal play gives Zeus 0 / Hades 0 / draw 40 out of 40 deals
+    band 8+ first Hades: optimal play gives Zeus 0 / Hades 0 / draw 40 out of 40 deals
+    band 8+ pooled 2 chairs: Zeus 0 / Hades 0 / draw 80 out of 80 games
+      clean reigns 0, ruins 0, card-ends 80
+
+The band-4 row, which was never measured before:
+
+    $ node solve_win.js --zeus both:4 --hades both:4
+    win line Zeus both>=4, Hades both>=4
+    first Zeus  optimal play over 40 deals: Zeus 20 / Hades 5 / draw 15
+                 clean reigns 102, ruins 0, card-ends 40, games with any clean reign 40/40
+    first Hades optimal play over 40 deals: Zeus 6 / Hades 20 / draw 14
+                 clean reigns 88, ruins 0, card-ends 40, games with any clean reign 40/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 26 / Hades 25 / draw 29
+                final scores: Zeus ahead 26, Hades ahead 25, level 29
+      sample first Zeus seed 1 value -1 score {"Zeus":1,"Hades":2} end cards turns 12 foodPeak 5 coinPeak 10
+      sample first Zeus seed 2 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample first Zeus seed 3 value 0 score {"Zeus":1,"Hades":1} end cards turns 12 foodPeak 7 coinPeak 10
+
+Each band was run twice and the two outputs are byte-identical (`diff` clean on all three), which
+is the check the old rows never got because there was only ever one chair to run.
+
+### What the two chairs say, and what the old rows meant
+
+The chair is worth more than the deck at the bands where the game still decides. Band 5: the
+starter is +16 (21-5) as Zeus and +18 (25-7) as Hades. Band 4: +15 and +14. Pooled, band 5 is
+28-30 on 22 draws, and band 4 is 26-25 on 29 draws. So among the games that are decided, band 4
+splits 26-25 and band 5 splits 28-30: band 4 is the tighter split, band 5 decides more often
+(58 of 80 against 51 of 80). Both are within two openings of even, and one is at the edge of
+noise on 80 games, so the honest statement is "even inside two openings", not "the most even
+row", which is what I was tempted to repeat from his message.
+
+Band 6 is where the old row was worst. Zeus first gives 3-4, and with the chair worth about +17
+the deck is costing Zeus roughly 18 there; Hades first prints it directly, 0-20. Pooled, band 6
+is 3-24-53. The sentence this file used to carry, that band 6 is "one Hades opening up", was that
+number minus the chair it was standing on.
+
+So the open question for the build day is not the one this file asked. The deck is not the first
+thing to fix: a seat that wins 16 to 18 of 40 openings by going first is. Band 4 and band 5 both
+declare a winner in most games with the deck even inside two; a match on either is a match on a
+board where the opener is the favourite, and no card repair in the section above touches that.
+The card questions still stand, but they are now second.
+
+`solve_food.js` and `solve_dial.js` still deal one chair. They name it in a header line now
+instead of implying it, and they are queued behind the same fix rather than relabelled by hand:
+
+    $ node solve_food.js --band 6
+    first seat Zeus only: this script does not yet deal both chairs (solve_win.js and solve.js do)
+    base Zeus 3  Hades 4  draw 33  | clean reigns 7 in 7/40 games  | food peak 5..7  | turns 12..12  | ruins 0  | hades-4/left 12  | keep 0  | scores H:Z 0:0 1:0 0:1
+    A    Zeus 3  Hades 13  draw 24  | clean reigns 16 in 16/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 21  | keep 0  | scores H:Z 0:0 1:0 0:1
+    B    Zeus 0  Hades 34  draw 6  | clean reigns 37 in 34/40 games  | food peak 5..10  | turns 9..12  | ruins 1  | hades-4/left 25  | keep 48245  | scores H:Z 1:0 0:0 0:1 2:0
+    C    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..10  | turns 12..12  | ruins 0  | hades-4/left 23  | keep 0  | scores H:Z 0:0 1:0
+    D    Zeus 0  Hades 13  draw 27  | clean reigns 13 in 13/40 games  | food peak 5..9  | turns 12..12  | ruins 0  | hades-4/left 23  | keep 0  | scores H:Z 0:0 1:0
+
+The rows are unchanged, because the label changed and not the run: `null` and `"Zeus"` are the
+same seat to the engine. What changes is that a reader can no longer take `A vs base: 9 of 40
+openings` for a deck statement when it is one chair's count.
