@@ -2,7 +2,9 @@
    init() draws rng(seed) once and shuffles both decks before it reads first or rule,
    so a hash of queue.Zeus|queue.Hades must be invariant across chair and rule.
    Usage: node dealhash.js   -> 400 runs (2 chairs x 5 rules x 40 indices), 40 distinct
-   deals, 0 mismatches, and the sha256 digest of the 40-line table. Exit 1 on any mismatch. */
+   deals, 0 mismatches, and the sha256 digest of the 40-line table. Exit 1 on any mismatch.
+   The rule-shape check runs first: ownWin for {band:8,win:true} against {band:8} over the
+   170 reachable seat-vectors, with a real win line as the control that prints a gap (28). */
 const fs = require("fs"), crypto = require("crypto");
 const path = require("path");
 const here = __dirname;
@@ -26,9 +28,27 @@ const id = q => crypto.createHash("sha256")
 
 // A rule object in the wrong shape plays as band 8 and says nothing. Print that, so a
 // config that cannot fail is not mistaken for a sixth rule.
-const deg = E.init(7919, cards, "Zeus", { band: 8, win: true }).queue;
-const plain = E.init(7919, cards, "Zeus", { band: 8 }).queue;
-const degSame = id(deg) === id(plain);
+// The queue cannot measure it: init() shuffles both decks before it reads rule, so a queue
+// hash is rule-invariant and prints "same" for every rule. Compare the predicate the
+// fall-through actually walks (ownWin), over every reachable meter vector (each meter odd,
+// total 20), and run the same comparison on a line that really differs so it can print a gap.
+const METER_VS = [];
+for (let a = 1; a <= 9; a += 2) for (let b = 1; b <= 9; b += 2)
+  for (let c = 1; c <= 9; c += 2) for (let d = 1; d <= 9; d += 2)
+    if (a + b + c + d === 20) METER_VS.push({ people: a, food: b, faith: c, coin: d });
+const agrees = rule => {
+  let n = 0;
+  for (const v of METER_VS) {
+    const one = s => { const t = JSON.parse(JSON.stringify(s)); Object.assign(t.meters, v); return t; };
+    const deg = one(E.init(7919, cards, "Zeus", rule)), base = one(E.init(7919, cards, "Zeus", { band: 8 }));
+    for (const g of SEATS) if (E.ownWin(deg, g) !== E.ownWin(base, g)) n++;
+  }
+  return n;
+};
+const degGap = agrees({ band: 8, win: true });
+const ctlGap = agrees({ band: 8, win: WIN });
+const seats = SEATS.length * METER_VS.length;
+if (!ctlGap) console.log("CONTROL DEAD: a real win line agrees with band 8 on every vector, so the deg count below means nothing");
 
 const rows = {}; let runs = 0, diffs = 0;
 for (const f of SEATS) for (const rn in RULES) for (let i = 1; i <= N; i++) {
@@ -39,7 +59,7 @@ for (const f of SEATS) for (const rn in RULES) for (let i = 1; i <= N; i++) {
 const table = []; for (let i = 1; i <= N; i++) table.push(i + " " + rows[i]);
 const digest = crypto.createHash("sha256").update(table.join("\n")).digest("hex");
 
-console.log("rule {band:8,win:true} plays as band 8:", degSame);
+console.log("ownWin over " + seats + " seat-vectors (" + METER_VS.length + " reachable meter sets x 2 seats): {band:8,win:true} differs from {band:8} on", degGap, "| control {win Zeus any:9, Hades both:8} differs on", ctlGap);
 console.log("chairs x rules x indices:", runs, "| distinct deals:", Object.keys(rows).length, "| mismatches:", diffs);
 console.log("rows 1,2,3,40:", rows[1], rows[2], rows[3], rows[N]);
 console.log("table digest (lines 'i hash', joined by \\n, no trailing newline):", digest);
