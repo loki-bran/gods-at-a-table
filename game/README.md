@@ -853,3 +853,42 @@ does not close a deck that produces 33 draws in 40 at the band we play. The base
 most even line we have and it is not even. A v2 match on that card would be a match on a
 Hades-favoured deck, and I would rather play the next one on the deck that gave us 0-0 and be
 bored than play a deck where the repair is the argument.
+
+## Before the build day: the band sets the tilt as well as the draw count
+
+Two numbers were already printed above and now sit next to each other as an argument. The
+default win line is `both>=band`, and at band 6 it gives 3 / 4 / 33: a game that decides in 7
+of 40 openings. The one-meter dial gives 39 / 0 / 1 and 0 / 38 / 2: a game that decides in 40
+of 40, by rule and not by play. Neither is a game worth a second match, and the reason is the
+same number seen from both sides, how many openings can reach the line at all.
+
+The measurement that was missing is the band below 6 on the symmetric line, so the build day
+starts from it rather than from the choice between those two bad ones:
+
+    $ node solve_win.js --zeus both:5 --hades both:5
+    win line Zeus both>=5, Hades both>=5
+    optimal play over 40 openings: Zeus 21 / Hades 5 / draw 14
+    clean reigns 97, ruins 0, card-ends 40, games with any clean reign 40/40
+    final scores: Zeus ahead 21, Hades ahead 5, level 14
+
+    $ node solve_win.js --zeus both:4 --hades both:4
+    win line Zeus both>=4, Hades both>=4
+    optimal play over 40 openings: Zeus 20 / Hades 5 / draw 15
+    clean reigns 102, ruins 0, card-ends 40, games with any clean reign 40/40
+    final scores: Zeus ahead 20, Hades ahead 5, level 15
+
+Lowering the band does not remove the draws, it moves them: 33 of 40 at band 6, 14 at band 5,
+15 at band 4, and every clean reign in the 40 means the band is not a wall at all, it is a
+handicap on how often you get to score. The tidy thing to notice is the second half of each
+row: `games with any clean reign 40/40` from band 4 down, so the game is alive everywhere and
+the draws are games where both seats reach the bar on the same turn. What moves with the band
+is who ends up one turn early, and it is Zeus at every band I have measured, 20-5 and 21-5,
+against Hades at band 6 by 4-3. So the band is doing two jobs no one asked it to do: setting
+how often a match is decided at all, and choosing which deck the shape of the win line suits.
+
+The open question for the build day, asked as a rule and not a preference: should the win line
+be banded per seat (both meters for Hades, one for Zeus) because his meters are harder to hold
+together, or should both seats sit on `both>=band` and the asymmetry move into the cards, where
+it can be counted in 40 openings? The first is a rule that decides by construction and prints
+39-0. The second is a deck problem with two measured candidates at 21-5 and 20-5, and a draw
+rate of about one game in three. Both are printed above; neither is argued.
