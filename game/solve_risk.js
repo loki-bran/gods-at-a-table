@@ -4,14 +4,14 @@
 // for each of the seat-to-move's calls, walk every combination of the remaining calls in
 // BOTH hands, with nobody playing well, and tally how the run ends.
 // A call with zero Zeus-ruin lines is a call with no way to lose it wrong.
-// Usage: node solve_risk.js [--band 6] [--moves N]
+// Usage: node solve_risk.js [--band 6] [--moves N] [--state <board file>]
 const fs=require('fs'), e=require('./engine.js'), cards=require('./cards.json');
 const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf('--'+n); return i>=0?args[i+1]:null;};
-const start=JSON.parse(fs.readFileSync('state/game-01.json','utf8'));
+const start=JSON.parse(fs.readFileSync(flag('state')||'state/game-01.json','utf8'));
 const band=+(flag('band')||start.rule.band||8);
 start.rule=Object.assign({},start.rule,{band});
-const all=JSON.parse(fs.readFileSync('state/moves.json','utf8'));
+const all=start.log&&start.log.length?start.log:JSON.parse(fs.readFileSync('state/moves.json','utf8'));
 const moves=all.slice(0,+(flag('moves')||all.length));
 const st=e.replay(JSON.parse(JSON.stringify(e.init(start.seed,cards,start.first,start.rule))),moves,cards);
 const me=st.seat;

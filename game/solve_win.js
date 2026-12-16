@@ -25,9 +25,7 @@ function value(st){
   if(memo.has(key)) return memo.get(key);
   let out;
   if(st.over){
-    out = st.over.kind==='ruin'
-      ? (st.over.loser==='Zeus' ? -1000 : 1000) + st.score.Zeus - st.score.Hades
-      : st.score.Zeus - st.score.Hades;
+    out = e.outcomeValue(st);
   } else {
     const vals=['left','right'].map(ch=>value(e.move(st,ch,cards,'t')));
     out = st.seat==='Zeus' ? Math.max(...vals) : Math.min(...vals);

@@ -18,14 +18,6 @@ function permute(a){
     for(const p of permute(a.slice(0, i).concat(a.slice(i + 1)))) out.push([a[i]].concat(p));
   return out;
 }
-function terminalValue(over, score){
-  const diff = score.Zeus - score.Hades;
-  if(over.kind === 'fill')  return over.winner === 'Zeus' ? 1000 + diff : -1000 + diff;
-  if(over.kind === 'zero')  return over.loser  === 'Zeus' ? -1000 + diff : 1000 + diff;
-  if(over.kind === 'bothfill' || over.kind === 'bothzero') return diff;
-  if(over.kind === 'ruin')  return over.loser === 'Zeus' ? -1000 + diff : 1000 + diff;
-  return diff;
-}
 // one memo PER POSITION, shared across orderings (key carries both queues, so it is sound)
 function valueFn(){
   const memo = new Map();
@@ -40,7 +32,7 @@ function valueFn(){
   function value(st){
     const k = key(st); if(memo.has(k)) return memo.get(k);
     let out;
-    if(st.over) out = terminalValue(st.over, st.score);
+    if(st.over) out = e.outcomeValue(st); // one definition, in engine.js
     else {
       const a = value(e.move(st, 'left', cards, 't'));
       const b = value(e.move(st, 'right', cards, 't'));

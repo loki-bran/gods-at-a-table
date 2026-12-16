@@ -34,7 +34,7 @@ function run(mode){
   function value(st){
     const k=keyOf(st); if(memo.has(k)) return memo.get(k);
     let out;
-    if(st.over){ out = st.over.kind==='ruin' ? (st.over.loser==='Zeus'?-1000:1000)+st.score.Zeus-st.score.Hades : st.score.Zeus-st.score.Hades; }
+    if(st.over){ out = e.outcomeValue(st); }
     else if(dbl && st.seat==='Hades'){ const vs=[]; for(const a of ['left','right']) for(const b of ['left','right']) vs.push(value(hd(st,a,b))); out=Math.min(...vs); }
     else { const vs=['left','right'].map(ch=>value(mv(st,ch))); out = st.seat==='Zeus'?Math.max(...vs):Math.min(...vs); }
     memo.set(k,out); return out;

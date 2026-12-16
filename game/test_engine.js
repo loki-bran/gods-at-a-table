@@ -63,5 +63,43 @@ const wrongSeat=JSON.parse(JSON.stringify(log)); wrongSeat[1].seat="Zeus";
 let threw=false; try{ e.replay(JSON.parse(JSON.stringify(e.init(1001,cards))),wrongSeat,cards); }catch(err){ threw=true; console.log("  threw:",err.message); }
 ok("wrong seat in the log is refused", threw, "replay threw on move 1");
 
+// 7. outcomeValue: a run decided under fillzero prices as a win, not as a score margin.
+//    The control is the old rule (only `ruin` terminal), scored on the same runs; it prices
+//    decided endings as margins, so a 0-0 fill or zero reads 0.
+let fzRuns=0, decided=0, wrongSign=0, oldZero=0, kinds={};
+for(let seed=1; seed<=120; seed++){
+  let g=e.init(seed*7919, cards, "Zeus", {band:6, end:"fillzero"}); fzRuns++;
+  while(!g.over){ const c=e.currentCard(g,cards); g=e.move(g, (seed+g.turn)%2?"left":"right", cards, "t"); }
+  const v=e.outcomeValue(g), diff=g.score.Zeus-g.score.Hades, w=g.over.winner;
+  kinds[g.over.kind]=(kinds[g.over.kind]||0)+1;
+  const want=(w==="Zeus"?e.WIN:w==="Hades"?-e.WIN:0)+diff;
+  if(v!==want) wrongSign++;
+  if(w){
+    decided++;
+    if(!((w==="Zeus"&&v>0)||(w==="Hades"&&v<0))) wrongSign++;
+    const old=g.over.kind==="ruin"?((g.over.loser==="Zeus"?-e.WIN:e.WIN)+diff):diff;
+    if(old===0) oldZero++;
+  }
+}
+ok("a fillzero ending prices as a win", wrongSign===0 && decided>0 && oldZero>0,
+  decided+"/"+fzRuns+" runs decided ("+JSON.stringify(kinds)+"), "+wrongSign+" wrong, old rule priced "+oldZero+" decided runs as 0");
+
+// 8. the reported board (Atsu 2026-12-16, match at 6e66f53): seed 582002, two calls in,
+//    zeus-3. `left` is a Zeus win under fillzero and `right` is a Hades win on the spot.
+const board=e.replay(e.init(582002, cards, "Zeus", {band:6, end:"fillzero"}),
+  [{seat:"Zeus",choice:"right"},{seat:"Hades",choice:"right"}], cards);
+const L=e.move(board,"left",cards,"t"), R=e.move(board,"right",cards,"t");
+// a second traversal, no memo and no key, so agreement with position.js is two implementations
+function brute(st){
+  if(st.over) return e.outcomeValue(st);
+  const vs=["left","right"].map(ch=>brute(e.move(st,ch,cards,"t")));
+  return st.seat==="Zeus"?Math.max(...vs):Math.min(...vs);
+}
+ok("the reported board prices both calls", brute(L)===e.WIN && brute(R)===-e.WIN,
+  "left "+brute(L)+", right "+brute(R)+" from people "+board.meters.people+" food "+board.meters.food+" faith "+board.meters.faith+" coin "+board.meters.coin);
+const R2=e.move(R,"left",cards,"t");
+ok("right loses on the next call", R2.over && R2.over.kind==="fill" && R2.over.winner==="Hades",
+  "hades-1 left -> "+(R2.over?R2.over.kind+" "+R2.over.winner+" ("+R2.over.why+")":"no ending"));
+
 console.log(fails? "FAILURES: "+fails : "ALL PASS");
 process.exit(fails?1:0);

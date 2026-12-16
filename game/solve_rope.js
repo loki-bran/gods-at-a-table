@@ -7,7 +7,7 @@
 // A call that draws against all 8 gives Hades no free square; a call that hands
 // Zeus a win in k of 8 is a call that survives k of Hades' mistakes.
 //
-// Usage: node solve_rope.js [--band 6] [--moves N] [--counts]
+// Usage: node solve_rope.js [--band 6] [--moves N] [--counts] [--state <board file>]
 // --counts prints only the per-call value and the eight-run tally; without it the
 // eight sequences print one per line.
 // --moves N replays only the first N logged moves, so a past board can be re-checked
@@ -16,7 +16,7 @@ const fs=require('fs'), e=require('./engine.js'), cards=require('./cards.json');
 const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf('--'+n); return i>=0?args[i+1]:null;};
 const has=n=>args.includes('--'+n);
-const start=JSON.parse(fs.readFileSync('state/game-01.json','utf8'));
+const start=JSON.parse(fs.readFileSync(flag('state')||'state/game-01.json','utf8'));
 const band=+(flag('band')||start.rule.band||8);
 start.rule=Object.assign({},start.rule,{band});
 
@@ -27,7 +27,7 @@ function value(st){
   if(memo.has(key)) return memo.get(key);
   let out;
   if(st.over){
-    out = st.over.kind==='ruin' ? ((st.over.loser==='Zeus'?-1000:1000)+st.score.Zeus-st.score.Hades) : st.score.Zeus-st.score.Hades;
+    out = e.outcomeValue(st);
   } else {
     const vs=['left','right'].map(ch=>value(e.move(st,ch,cards,'t')));
     out = st.seat==='Zeus'?Math.max(...vs):Math.min(...vs);
@@ -45,10 +45,15 @@ function run(st, hadesChoices){
     const ch = cur.seat==='Hades' ? hadesChoices[i++] : bestMove(cur);
     cur=e.move(cur,ch,cards,'t');
   }
-  const t = cur.over.kind==='ruin' ? (cur.over.loser==='Zeus'?'HADES RUIN':'ZEUS RUIN') : null;
-  return {zs:cur.score.Zeus, hs:cur.score.Hades, ruin:t, over:cur.over.kind, meters:cur.meters};
+  // Named for the seat that is ruined. This read 'HADES RUIN' on a row where Zeus was the
+  // loser, and the tally under it printed the same inversion (Atsu's board, 2026-12-16).
+  const t = cur.over.kind==='ruin' ? (cur.over.loser==='Zeus'?'ZEUS RUIN':'HADES RUIN') : null;
+  // The winner comes from the ending itself. Reading it off the score turned every fillzero
+  // fill/zero win at 0-0 into a draw (Atsu, 2026-12-16).
+  return {zs:cur.score.Zeus, hs:cur.score.Hades, ruin:t, winner:cur.over.winner,
+    over:cur.over.kind, meters:cur.meters};
 }
-const moves=JSON.parse(fs.readFileSync('state/moves.json','utf8'));
+const moves=start.log&&start.log.length?start.log:JSON.parse(fs.readFileSync('state/moves.json','utf8'));
 const upto=flag('moves')?+flag('moves'):moves.length;
 const live=e.replay(JSON.parse(JSON.stringify(e.init(start.seed,cards,start.first,start.rule))),
   moves.slice(0,upto),cards);
@@ -66,8 +71,8 @@ for(const ch of ['left','right']){
   for(let mask=0;mask<seqs;mask++){
     const hs=Array.from({length:k},(_,j)=>((mask>>j)&1)?'right':'left');
     const r=run(nx,hs);
-    if(r.ruin==='ZEUS RUIN') tally.ruinZeus++; else if(r.ruin==='HADES RUIN') tally.ruinHades++;
-    else if(r.zs>r.hs) tally.zeus++; else if(r.hs>r.zs) tally.hades++; else tally.draw++;
+    if(r.over==='ruin'){ if(r.winner==='Hades') tally.ruinZeus++; else tally.ruinHades++; }
+    else if(r.winner==='Zeus') tally.zeus++; else if(r.winner==='Hades') tally.hades++; else tally.draw++;
     rows.push(hs.join('/')+" -> Z"+r.zs+" H"+r.hs+(r.ruin?" "+r.ruin:""));
   }
   const a=e.move(live,ch,cards,'loki').meters;

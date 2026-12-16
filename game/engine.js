@@ -239,5 +239,18 @@ function replay(initial, moves, cards){
   return s;
 }
 
-const API = { METERS, OWN, SEATS, rng, checkRule, init, currentCard, move, replay, fingerprint, canonical, ownWin };
+// What a finished run is worth to a value function: outcome first, then margin. Any decided
+// ending is a win worth WIN plus the score margin; bothfill, bothzero and a level cards ending
+// are draws and score the margin only. One definition, because five solvers and position.js each
+// carried their own copy that treated `ruin` as the only terminal: under rule.end "fillzero" a
+// run decided by a fill or a zero then priced as a bare score margin, so 0-0 read 0 (Atsu,
+// 2026-12-16, board 6e66f53: left is a Zeus win, right a Hades win, both printed 0).
+const WIN = 1000;
+function outcomeValue(state){
+  if(!state.over) throw new Error("outcomeValue: the run is not over");
+  const w = state.over.winner;
+  return (w === "Zeus" ? WIN : w === "Hades" ? -WIN : 0) + state.score.Zeus - state.score.Hades;
+}
+
+const API = { METERS, OWN, SEATS, WIN, rng, checkRule, init, currentCard, move, replay, fingerprint, canonical, ownWin, outcomeValue };
 if(typeof module !== "undefined") module.exports = API;
