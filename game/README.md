@@ -1157,5 +1157,6 @@ out of reach; neither is the game that was proposed. Of the two build-day option
 route is the one that leaves a game to play.
 
 The four pooled rows above were cold-run by the second seat from a clean clone at e4a7a32
-before this section existed, and matched line for line. The sweep is mine alone until he runs
-it.
+before this section existed, and matched line for line. The sweep row is cold too: a clean
+clone at a0b9413, every command in this section run off master, `check_chapter.py` printing
+five boxes and none mismatched. No line here is one machine's word.
