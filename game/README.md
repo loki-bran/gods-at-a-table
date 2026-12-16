@@ -509,36 +509,71 @@ band's problem, and it is not the band's fix either.
 ## The asymmetric dial
 
 `solve_win.js` takes the win line per seat. The dial proposed by the second seat was Hades
-both meters at 8, Zeus either meter at 9:
+both meters at 8, Zeus either meter at 9. What one chair printed on 2026-12-14, kept as a record
+and not as a box, because no command prints these two transcripts any more:
+
+```
+solve_win.js --zeus any:9 --hades both:8   (as printed 2026-12-14)
+win line Zeus any>=9, Hades both>=8
+optimal play over 40 openings: Zeus 39 / Hades 0 / draw 1
+clean reigns 56, ruins 0, card-ends 40, games with any clean reign 39/40
+final scores: Zeus ahead 39, Hades ahead 0, level 1
+Hades meters under optimal play: food peak 5..7, coin peak 5..10
+  sample seed 1 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+  sample seed 2 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+  sample seed 3 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+```
+
+The control ran the same shape the other way round, same date:
+
+```
+solve_win.js --zeus both:8 --hades any:9   (as printed 2026-12-14)
+win line Zeus both>=8, Hades any>=9
+optimal play over 40 openings: Zeus 0 / Hades 38 / draw 2
+clean reigns 45, ruins 0, card-ends 40, games with any clean reign 38/40
+final scores: Zeus ahead 0, Hades ahead 38, level 2
+Hades meters under optimal play: food peak 5..9, coin peak 7..10
+  sample seed 1 value -2 score {"Zeus":0,"Hades":2} end cards turns 12 foodPeak 5 coinPeak 10
+  sample seed 2 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 9
+  sample seed 3 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
+```
+
+Those records are the tool as it stood before the chair fix in "Correction, 2026-12-15": each
+sweeps 40 *deals* from one chair and prints `openings`. Rerun today and the same commands sweep
+both chairs and pool 80 games, so the rows will not match line for line. The verdict does, and
+it is printed in the boxes below rather than asserted here.
+
+Here the pooled rows are, printed today by the same two commands (about thirty seconds a run,
+so this pair is the slowest thing `check_chapter.py --all` runs):
 
     $ node solve_win.js --zeus any:9 --hades both:8
     win line Zeus any>=9, Hades both>=8
-    optimal play over 40 openings: Zeus 39 / Hades 0 / draw 1
-    clean reigns 56, ruins 0, card-ends 40, games with any clean reign 39/40
-    final scores: Zeus ahead 39, Hades ahead 0, level 1
-    Hades meters under optimal play: food peak 5..7, coin peak 5..10
-      sample seed 1 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
-      sample seed 2 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
-      sample seed 3 value 1 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
-
-The control runs the same shape the other way round:
+    first Zeus  optimal play over 40 deals: Zeus 39 / Hades 0 / draw 1
+                 clean reigns 53, ruins 4, card-ends 36, games with any clean reign 39/40
+    first Hades optimal play over 40 deals: Zeus 36 / Hades 0 / draw 4
+                 clean reigns 37, ruins 4, card-ends 36, games with any clean reign 34/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 75 / Hades 0 / draw 5
+                final scores: Zeus ahead 74, Hades ahead 0, level 6
+      sample first Zeus seed 1 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample first Zeus seed 2 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+      sample first Zeus seed 3 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
 
     $ node solve_win.js --zeus both:8 --hades any:9
     win line Zeus both>=8, Hades any>=9
-    optimal play over 40 openings: Zeus 0 / Hades 38 / draw 2
-    clean reigns 45, ruins 0, card-ends 40, games with any clean reign 38/40
-    final scores: Zeus ahead 0, Hades ahead 38, level 2
-    Hades meters under optimal play: food peak 5..9, coin peak 7..10
-      sample seed 1 value -2 score {"Zeus":0,"Hades":2} end cards turns 12 foodPeak 5 coinPeak 10
-      sample seed 2 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 9
-      sample seed 3 value -1 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
+    first Zeus  optimal play over 40 deals: Zeus 0 / Hades 38 / draw 2
+                 clean reigns 27, ruins 16, card-ends 24, games with any clean reign 26/40
+    first Hades optimal play over 40 deals: Zeus 0 / Hades 40 / draw 0
+                 clean reigns 48, ruins 9, card-ends 31, games with any clean reign 38/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 0 / Hades 78 / draw 2
+                final scores: Zeus ahead 1, Hades ahead 66, level 13
+      sample first Zeus seed 1 value -1000 score {"Zeus":0,"Hades":0} end ruin:Zeus turns 5 foodPeak 5 coinPeak 7
+      sample first Zeus seed 2 value -1000 score {"Zeus":0,"Hades":0} end ruin:Zeus turns 9 foodPeak 5 coinPeak 7
+      sample first Zeus seed 3 value -1001 score {"Zeus":0,"Hades":1} end cards turns 12 foodPeak 5 coinPeak 10
 
-The two boxes above are the tool as it stood on 2026-12-14, before the chair fix in
-"Correction, 2026-12-15": they sweep 40 *deals* from one chair and print `openings`. Rerun today
-and the same commands sweep both chairs and pool 80 games, so the rows will not match line for
-line. The verdict does: with the one-meter line Zeus takes 75 of 80 and 39 of 40 from his own
-chair, and the mirror command gives Hades 78 of 80. The boxes are left as records rather than
-relabelled, because the pooled rows belong in that correction, not here.
+Those two runs are the verdict the 12-14 records above can no longer print. The
+clean-reign and card-end counts moved as well, for a second reason: the value function
+stopped pricing a decided run as a margin on 2026-12-16, so the one-chair command prints 53 clean
+reigns and 4 ruins today where the 12-14 record shows 56 and 0.
 
 Both directions give the whole game to the seat that needs only one meter. The asymmetry does
 not tune the board, it decides the winner and the only choice left is who. So the open
