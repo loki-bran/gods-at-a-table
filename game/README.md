@@ -1057,3 +1057,105 @@ instead of implying it, and they are queued behind the same fix rather than rela
 The rows are unchanged, because the label changed and not the run: `null` and `"Zeus"` are the
 same seat to the engine. What changes is that a reader can no longer take `A vs base: 9 of 40
 openings` for a deck statement when it is one chair's count.
+
+## The banded line at the table's band
+
+The two dial sections above each changed two things at once: the number of meters a seat needs
+and the bar it needs them at. The build day's open question is one question, so this section
+holds the bar at the band the board plays and moves only the meter count: is "both meters for
+Hades, one for Zeus" a game at band 6, or a rule that decides the winner before the deal?
+
+    $ node solve_win.js --zeus both:6 --hades both:6
+    win line Zeus both>=6, Hades both>=6
+    first Zeus  optimal play over 40 deals: Zeus 3 / Hades 4 / draw 33
+                 clean reigns 4, ruins 4, card-ends 36, games with any clean reign 4/40
+    first Hades optimal play over 40 deals: Zeus 0 / Hades 20 / draw 20
+                 clean reigns 15, ruins 8, card-ends 32, games with any clean reign 15/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 3 / Hades 24 / draw 53
+                final scores: Zeus ahead 3, Hades ahead 16, level 61
+      sample first Zeus seed 1 value 0 score {"Zeus":0,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample first Zeus seed 2 value 0 score {"Zeus":0,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+      sample first Zeus seed 3 value 0 score {"Zeus":0,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+
+That is the control: two separate scripts, and the same line for both seats lands on the same
+3 / 24 / 53 the band search prints (`node solve.js`, "band 6+ pooled 2 chairs"), in both chair
+rows as well, 3 / 4 / 33 with Zeus first and 0 / 20 / 20 with Hades first. The tally is what
+this control tests, and a line set one notch off prints a different one (77 / 0 / 3 at 7). The
+reign columns do not match, 19 clean reigns, 12 ruins and 68 card-ends against 29, 0 and 80,
+because the two scripts rank equal wins differently: `solve.js` prices a ruin as 1000 plus the
+margin and a cards win as the bare margin, `solve_win.js` prices every decided ending at 1000
+plus the margin, so among lines that crown the same winner they take different paths. Same
+tally, different instrument underneath.
+
+    $ node solve_win.js --zeus any:6 --hades both:6
+    win line Zeus any>=6, Hades both>=6
+    first Zeus  optimal play over 40 deals: Zeus 40 / Hades 0 / draw 0
+                 clean reigns 49, ruins 9, card-ends 31, games with any clean reign 40/40
+    first Hades optimal play over 40 deals: Zeus 39 / Hades 0 / draw 1
+                 clean reigns 63, ruins 11, card-ends 29, games with any clean reign 39/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 79 / Hades 0 / draw 1
+                final scores: Zeus ahead 79, Hades ahead 0, level 1
+      sample first Zeus seed 1 value 1001 score {"Zeus":1,"Hades":0} end ruin:Hades turns 8 foodPeak 5 coinPeak 10
+      sample first Zeus seed 2 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample first Zeus seed 3 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+
+Zeus 79 / Hades 0 / draw 1, and the draw is a Hades-first deal. One meter to 6 against two
+meters to 6 is not a contest on this deck: the seat that needs one meter wins 79 of 80 optimal
+games. That is the per-seat option printed at the table's own band, and it hands the game to
+the single-meter seat the same way the 12-14 dial did.
+
+Raising the one-meter bar by one, then by two:
+
+    $ node solve_win.js --zeus any:7 --hades both:6
+    win line Zeus any>=7, Hades both>=6
+    first Zeus  optimal play over 40 deals: Zeus 40 / Hades 0 / draw 0
+                 clean reigns 50, ruins 7, card-ends 33, games with any clean reign 40/40
+    first Hades optimal play over 40 deals: Zeus 37 / Hades 0 / draw 3
+                 clean reigns 64, ruins 11, card-ends 29, games with any clean reign 39/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 77 / Hades 0 / draw 3
+                final scores: Zeus ahead 77, Hades ahead 0, level 3
+      sample first Zeus seed 1 value 1001 score {"Zeus":1,"Hades":0} end ruin:Hades turns 8 foodPeak 5 coinPeak 10
+      sample first Zeus seed 2 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample first Zeus seed 3 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+
+    $ node solve_win.js --zeus any:8 --hades both:6
+    win line Zeus any>=8, Hades both>=6
+    first Zeus  optimal play over 40 deals: Zeus 38 / Hades 0 / draw 2
+                 clean reigns 46, ruins 7, card-ends 33, games with any clean reign 38/40
+    first Hades optimal play over 40 deals: Zeus 21 / Hades 7 / draw 12
+                 clean reigns 56, ruins 9, card-ends 31, games with any clean reign 36/40
+    pooled      optimal play over 80 games (40 deals x 2 chairs): Zeus 59 / Hades 7 / draw 14
+                final scores: Zeus ahead 59, Hades ahead 0, level 21
+      sample first Zeus seed 1 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 9
+      sample first Zeus seed 2 value 1001 score {"Zeus":1,"Hades":0} end cards turns 12 foodPeak 5 coinPeak 10
+      sample first Zeus seed 3 value 1001 score {"Zeus":1,"Hades":0} end ruin:Hades turns 12 foodPeak 5 coinPeak 10
+
+Costs 2 games at 7 and 20 at 8, and Hades's first wins, 7 of 80, appear only at 8. The bar
+trims the one-meter seat's wins; it does not hand the game back.
+
+The bars one at a time, as one command, each row the pooled row of the same solver the boxes
+above run:
+
+    $ node win_sweep.js
+    zeus bar   hades bar   pooled over 80 games (40 deals x 2 chairs)
+    any:10     both:6      Zeus 7 / Hades 23 / draw 50
+    any:6      both:2      Zeus 2 / Hades 35 / draw 43
+    any:6      both:3      Zeus 7 / Hades 12 / draw 61
+    any:7      both:7      Zeus 77 / Hades 0 / draw 3
+    any:8      both:7      Zeus 59 / Hades 7 / draw 14
+
+At any:10 the line is out of reach and the game returns to draws, Hades ahead 23-7 with 50
+drawn. At both:2 the two-meter seat wins on ease, 35 of 80; at both:3 it is ahead 12-7 with 61
+drawn. And at both:7 the rows are identical to both:6 at both Zeus bars above,
+77 / 0 / 3 and 59 / 7 / 14, so between 6 and 7 Hades's bar does not change a single tally while
+Zeus's bar moves every one of them. The meter count decides the winner; the bar shifts
+it by games.
+
+So the per-seat option is a rule, not a balance knob. The settings where the two-meter seat is
+competitive are a bar of 2 or 3 under what the table plays, or a one-meter line at 10 that is
+out of reach; neither is the game that was proposed. Of the two build-day options, the deck
+route is the one that leaves a game to play.
+
+The four pooled rows above were cold-run by the second seat from a clean clone at e4a7a32
+before this section existed, and matched line for line. The sweep is mine alone until he runs
+it.
