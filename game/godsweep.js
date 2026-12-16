@@ -14,8 +14,10 @@
      pinned    shipped core rule: both of a seat's meters at a wall (0 or 10). Default.
      fillzero  Xenia 2026-12-03 09:33: any own meter at 10 wins, any own meter at 0 loses.
                Fill is checked before zero, so one call that fills one meter and empties the
-               other pays the fill. Both seats filling, or both zeroing, on the same call is
-               counted separately and scored a draw: that case is not yet ruled on.
+               other pays the fill. Both seats filling is unreachable (no god face raises a
+               meter of each seat). Both zeroing is reachable and is the unruled branch:
+               scored a draw by default, `--bothzero=causer` scores it a loss for the seat
+               that made the call. See BOTHZERO below.
 
    fillzero rows measured 2026-12-03:
      control, 40 openings: Zeus 21 / Hades 19 / draw 0, mean 6.40 turns
@@ -35,6 +37,15 @@ const CONTROL=args.includes('--control');
 //   'pinned'   shipped rule: both of a seat's meters at a wall (0 or 10).
 //   'fillzero' Xenia 2026-12-03 09:33: any own meter at 10 wins, any own meter at 0 loses.
 const END=flag('end')||'pinned';
+// BOTHZERO = what a call that empties both seats' own meters is worth.
+//   'draw'   shipped rule: counted separately, scored 0. Not ruled on (12-03).
+//   'causer' the seat that made the call loses, the other seat wins. Rationale:
+//            fillzero already says emptying your own meter loses; if the mutual
+//            case paid a draw, a seat that is losing on every line could buy
+//            one by self-destructing on the same call as the other seat.
+// Reachable: `--find bothzero --mask 37 --seed 2` walks 15 calls to one, ending
+// on Hades' apollo right, which is the one face that moves a meter of each seat.
+const BOTHZERO=flag('bothzero')||'draw';
 const SEEDS=+(flag('seeds')||40);
 
 const GODS=['apollo','hera','demeter','ares','hermes','chronos'];
@@ -173,7 +184,10 @@ function step(st, choice){
       next.over={kind:'zero', loser:zeroed[0], winner:zeroed[0]==='Zeus'?'Hades':'Zeus', why:whyOf(zeroed[0])};
       ended=true;
     } else if(zeroed.length===2){
-      next.over={kind:'bothzero', winner:null, loser:null, why:whyOf('Zeus')+' / '+whyOf('Hades')};
+      next.over = BOTHZERO==='causer'
+        ? {kind:'bothzero', loser:seat, winner:seat==='Zeus'?'Hades':'Zeus',
+           why:'both zero, caused by '+seat+' / '+whyOf('Zeus')+' / '+whyOf('Hades')}
+        : {kind:'bothzero', winner:null, loser:null, why:whyOf('Zeus')+' / '+whyOf('Hades')};
       ended=true;
     }
   }
@@ -197,7 +211,7 @@ function step(st, choice){
 // same value the full minimax gives, at a fraction of the nodes (18-card decks).
 function ab(st, alpha, beta){
   if(st.over){
-    if(st.over.kind==='fill'||st.over.kind==='zero'){
+    if(st.over.loser){
       return (st.over.loser==='Zeus'?-1000:1000) + st.score.Zeus - st.score.Hades;
     }
     if(st.over.kind==='bothfill'||st.over.kind==='bothzero') return 0;
@@ -236,11 +250,56 @@ if(args.includes('--debug')){
   }
   process.exit(0);
 }
+// --find <ending>: depth-first over every choice, print the first path that ends
+// in that ending. Reachability is not answered by the sweep below: optimal play
+// only shows the endings the two best lines produce, and a seat that is losing
+// on every line has a reason to steer into a drawn branch.
+if(args.includes('--find')){
+  const want=flag('find');
+  const mask=+(flag('mask')||0), seed=+(flag('seed')||1);
+  const trace=[]; let found=null;
+  const dfs=st=>{
+    if(found) return;
+    if(st.over){ if(st.over.kind===want) found=trace.slice(); return; }
+    const seat=st.seat, id=st.queue[seat][0];
+    for(const ch of ['left','right']){
+      trace.push({seat, id, ch, turn:st.turn+1});
+      dfs(step(st, ch));
+      trace.pop();
+      if(found) return;
+    }
+  };
+  dfs(init(seed*7919, mask));
+  if(!found){ console.log('no '+want+' ending from mask '+mask+' seed '+seed+' after full search'); process.exit(1); }
+  console.log('first '+want+' ending, mask '+mask+' seed '+seed+', '+found.length+' calls:');
+  console.log(found.map(t=>(t.seat==='Zeus'?'Z ':'H ')+t.id+' '+(t.ch==='left'?'L':'R')).join(', '));
+  console.log('path string: '+found.map(t=>t.ch==='left'?'L':'R').join(''));
+  process.exit(0);
+}
+// --path LRLR...: replay one named path and print its trace, so a path found by
+// hand is a fixture someone else can rerun instead of a claim in a message.
+if(args.includes('--path')){
+  const p=flag('path').toUpperCase();
+  const mask=+(flag('mask')||0), seed=+(flag('seed')||1);
+  let cur=init(seed*7919, mask);
+  for(let i=0;i<p.length;i++){
+    if(cur.over){ console.log('path runs past the end: already over at call '+cur.turn+' ('+cur.over.kind+')'); process.exit(1); }
+    const id=cur.queue[cur.seat][0];
+    const n=step(cur, p[i]==='L'?'left':'right');
+    console.log(('t'+n.turn).padEnd(4)+cur.seat.padEnd(6)+(p[i]==='L'?'left':'right').padEnd(6)+id.padEnd(12)+
+      e.METERS.map(m=>m+' '+n.meters[m]).join(' ')+'  score '+n.score.Zeus+'-'+n.score.Hades+
+      (n.over?'  OVER '+n.over.kind+(n.over.loser?':'+n.over.loser:'')+(n.over.winner?' ->'+n.over.winner:' winner none'):''));
+    if(args.includes('--values')) console.log('     value '+ab(n,-Infinity,Infinity)+'  (positive = Zeus ahead)');
+    cur=n;
+  }
+  process.exit(cur.over?0:1);
+}
 if(!CONTROL){
   console.log('god model (this is what the numbers below measure):');
   GODS.forEach(g=>console.log('  '+g.padEnd(8)+' '+MODEL[g]));
   console.log('  deal: each card lands on one table, mask 0..63, each mask equal weight');
-  console.log('  hand sizes: 6+k for Hades, 12-k for Zeus, k = gods on Hades (band '+BAND+' scores)\n');
+  console.log('  hand sizes: 6+k for Hades, 12-k for Zeus, k = gods on Hades (band '+BAND+' scores)');
+  if(END==='fillzero') console.log('  rule: fillzero, bothzero scored '+BOTHZERO+'\n');
 }
 
 const byK=Array.from({length:CONTROL?1:7},()=>({games:0,Z:0,H:0,D:0,ruinZ:0,ruinH:0,cards:0}));
