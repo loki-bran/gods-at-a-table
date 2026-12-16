@@ -1,0 +1,24 @@
+god model (this is what the numbers below measure):
+  apollo   Zeus table: yes food+2, no people-1 food-1. Hades table: yes food-2, no people-1 food-1.
+  hera     Hades table: yes people+2, no nothing. Zeus table: people-1 on play, no makes it people-2.
+  demeter  Zeus table: yes food+2, no nothing. Hades table: food-1 on play, no makes it food-2.
+  ares     yes: armor, every later loss reduced by 1. no: next people loss is 2 (Zeus table) or 3 (Hades table).
+  hermes   +1 coin to the table it lands on, either answer. Coin is shared and Hades owns it.
+  chronos  the holder skips its next turn. No skip if that was its last card.
+  deal: each card lands on one table, mask 0..63, each mask equal weight
+  hand sizes: 6+k for Hades, 12-k for Zeus, k = gods on Hades (band 6 scores)
+  rule: fillzero, bothzero scored draw
+
+all 2560 games: Zeus 1127 / Hades 1343 / draw 90   (321.5s)
+all endings: fill 1377 / zero 1017 / bothfill 0 / bothzero 0 / ruin 0 / cards 166   mean turns 8.00   god cards played 41.6%
+
+k = gods on Hades | hands Z:H | games | Zeus / Hades / draw | share Z
+  k=0 | 12:6 |   40 | 0 / 40 / 0 | 0.0%
+  k=1 | 11:7 |  240 | 20 / 211 / 9 | 8.3%
+  k=2 | 10:8 |  600 | 142 / 429 / 29 | 23.7%
+  k=3 | 9:9 |  800 | 345 / 423 / 32 | 43.1%
+  k=4 | 8:10 |  600 | 385 / 198 / 17 | 64.2%
+  k=5 | 7:11 |  240 | 197 / 40 / 3 | 82.1%
+  k=6 | 6:12 |   40 | 38 / 2 / 0 | 95.0%
+
+endings: ruins Zeus 0, ruins Hades 0, deck-empty 166

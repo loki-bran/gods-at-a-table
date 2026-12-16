@@ -33,6 +33,7 @@ const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf('--'+n);return i>=0?args[i+1]:null;};
 const BAND=+(flag('band')||6);
 const CONTROL=args.includes('--control');
+const DUMP=args.includes('--dump'); // per-game rows, one line each: mask seed winner kind turns
 // END = how a run finishes.
 //   'pinned'   shipped rule: both of a seat's meters at a wall (0 or 10).
 //   'fillzero' Xenia 2026-12-03 09:33: any own meter at 10 wins, any own meter at 0 loses.
@@ -307,6 +308,7 @@ const endSplit={fill:0,zero:0,bothfill:0,bothzero:0,ruin:0,cards:0};
 let turnsSum=0, godsPlayed=0, godCardsTotal=0;
 const totals={games:0,Z:0,H:0,D:0};
 const t0=Date.now();
+const rows=[];
 for(let mask=0; mask<(CONTROL?1:64); mask++){
   const k=popcount(mask), bucket=byK[CONTROL?0:k];
   for(let seed=1; seed<=SEEDS; seed++){
@@ -327,6 +329,7 @@ for(let mask=0; mask<(CONTROL?1:64); mask++){
     if(cur.over.kind==='ruin'){ if(cur.over.loser==='Zeus') bucket.ruinZ++; else bucket.ruinH++; }
     if(cur.over.kind==='cards') bucket.cards++;
     if(endSplit[cur.over.kind]!=null) endSplit[cur.over.kind]++;
+    if(DUMP) rows.push('GAME '+mask+' '+seed+' '+res+' '+cur.over.kind+' '+cur.turn);
     turnsSum+=cur.turn;
     // how many of the six god cards were actually reached before the run ended
     const gBefore=st.queue.Zeus.filter(x=>x.startsWith('god:')).length+st.queue.Hades.filter(x=>x.startsWith('god:')).length;
@@ -354,6 +357,7 @@ if(CONTROL){
 
 console.log('all '+totals.games+' games: Zeus '+totals.Z+' / Hades '+totals.H+' / draw '+totals.D+'   ('+secs+'s)');
 splitLine('all');
+if(DUMP){ console.log(''); rows.forEach(r=>console.log(r)); }
 console.log('');
 console.log('k = gods on Hades | hands Z:H | games | Zeus / Hades / draw | share Z');
 for(let k=0;k<=6;k++){
