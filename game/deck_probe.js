@@ -7,6 +7,7 @@ const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf('--'+n); return i>=0?args[i+1]:null;};
 const BAND=+(flag('band')||6);
 const ONLY=flag('only');
+const PINS=args.includes('--pins');
 const FIRST=(flag('first')||'both').toLowerCase();
 const SEATS=FIRST==='both'?['Zeus','Hades']:[FIRST==='hades'?'Hades':'Zeus'];
 if(!['both','zeus','hades'].includes(FIRST)||!Number.isInteger(BAND)){
@@ -75,7 +76,7 @@ function valueWithMemo(cards){
 
 function run(name, cards, first){
   const value=valueWithMemo(cards);
-  let z=0,h=0,d=0,reigns=0,ruins=0,cardsEnd=0,turns=0;
+  let z=0,h=0,d=0,reigns=0,ruins=0,cardsEnd=0,turns=0; const pins={};
   for(let seed=1;seed<=40;seed++){
     value.memo.clear();
     const st=e.init(seed*7919,cards,first,{band:BAND});
@@ -87,11 +88,11 @@ function run(name, cards, first){
       const pick = cur.seat==='Zeus' ? a.reduce((x,y)=>value(y[1])>=value(x[1])?y:x) : a.reduce((x,y)=>value(y[1])<=value(x[1])?y:x);
       cur=pick[1];
     }
-    if(cur.over.kind==='cards') cardsEnd++; else if(cur.over.kind==='ruin') ruins++;
+    if(cur.over.kind==='cards') cardsEnd++; else if(cur.over.kind==='ruin'){ ruins++; if(PINS){ const k=cur.over.loser+' '+e.METERS.map(m=>m+'='+cur.meters[m]).join(' '); pins[k]=(pins[k]||0)+1; } }
     turns+=cur.turn;
     reigns+=cur.log.filter(l=>l.event==='clean:Zeus'||l.event==='clean:Hades').length;
   }
-  return {name, first, z, h, d, reigns, ruins, cardsEnd, turns};
+  return {name, first, z, h, d, reigns, ruins, cardsEnd, turns, pins};
 }
 
 console.log(`band ${BAND}, symmetric both>=${BAND}, 40 deals per chair, first seats ${SEATS.join(' + ')}`);
@@ -104,4 +105,6 @@ for(const name of (ONLY ? [ONLY] : ['base','p4z','p4h','p4b','p4s'])){
   for(const r of rows){ all.z+=r.z; all.h+=r.h; all.d+=r.d; all.reigns+=r.reigns; all.ruins+=r.ruins; all.cardsEnd+=r.cardsEnd; }
   for(const r of rows) console.log(`  ${name.padEnd(4)} first ${r.first.padEnd(5)} Zeus ${r.z} / Hades ${r.h} / draw ${r.d}  (clean reigns ${r.reigns}, ruins ${r.ruins}, card-ends ${r.cardsEnd})`);
   console.log(`  ${name.padEnd(4)} pooled      Zeus ${all.z} / Hades ${all.h} / draw ${all.d}  (clean reigns ${all.reigns}, ruins ${all.ruins}, card-ends ${all.cardsEnd})`);
+  if(PINS){ const sum={}; for(const r of rows) for(const [k,v] of Object.entries(r.pins)) sum[k]=(sum[k]||0)+v;
+    for(const [k,v] of Object.entries(sum).sort((a,b)=>b[1]-a[1])) console.log(`    ruin ${String(v).padStart(2)}  ${k}`); }
 }

@@ -1344,6 +1344,41 @@ The one asymmetry the rows keep: taxing Hades food (p4zf) ruins 24 of 80 at band
 15-17 for the Hades mirror. That is the card attacking the meter the other deck is trying
 to fill, not a balance lever.
 
+### The tax moves the ending, not the tally (2026-12-23)
+
+Loki ran the p4zf/p4zc pair at band 6 on his HEAD with endings broken out: tallies one game
+apart (38-3-39 against 37-4-39), ruins 24 against 7. `deck_probe.js --pins` prints what was
+pinned at each ruin, and the breakdown reproduces here: 21 of p4zf's 24 ruins are Hades with
+food=0 coin=10 (the other two Hades food=0 coin=0, one Zeus people=0 faith=0). p4zc's 7 are
+5 Hades food=0 and 2 Zeus. Base has 12 ruins, 8 of them Zeus people=10 faith=0, 2 people=0
+faith=10, 1 people=0 faith=0, 1 Hades food=0 coin=0. So the -4 does not move the win count
+(one game between the twins); it moves who is pinned at the wall: the taxed seat, at the
+meter the card drained. On the Hades mirror the same holds with the names swapped: hm_p's
+15 ruins are all Zeus (10 people=10 faith=0, 4 people=0 faith=10, 1 people=0 faith=0), and
+hm_f's 17 all Zeus (16 people=10 faith=0, 1 people=0 faith=0). Zeus wins 0 of 80 in both,
+so the card is a removal, not a repair.
+
+    $ node deck_probe.js --band 6 --only p4zf --pins
+    band 6, symmetric both>=6, 40 deals per chair, first seats Zeus + Hades
+      p4zf first Zeus  Zeus 29 / Hades 0 / draw 11  (clean reigns 25, ruins 15, card-ends 25)
+      p4zf first Hades Zeus 9 / Hades 3 / draw 28  (clean reigns 11, ruins 9, card-ends 31)
+      p4zf pooled      Zeus 38 / Hades 3 / draw 39  (clean reigns 36, ruins 24, card-ends 56)
+        ruin  6  Hades people=7 food=0 faith=5 coin=10
+        ruin  3  Hades people=5 food=0 faith=5 coin=10
+        ruin  2  Hades people=2 food=0 faith=10 coin=10
+        ruin  2  Hades people=5 food=0 faith=7 coin=10
+        ruin  1  Hades people=10 food=0 faith=8 coin=0
+        ruin  1  Hades people=9 food=0 faith=1 coin=10
+        ruin  1  Hades people=5 food=0 faith=3 coin=10
+        ruin  1  Hades people=10 food=0 faith=9 coin=0
+        ruin  1  Hades people=5 food=0 faith=9 coin=10
+        ruin  1  Hades people=3 food=0 faith=7 coin=10
+        ruin  1  Hades people=2 food=0 faith=7 coin=10
+        ruin  1  Hades people=9 food=0 faith=3 coin=10
+        ruin  1  Hades people=6 food=0 faith=4 coin=10
+        ruin  1  Zeus people=0 food=9 faith=0 coin=10
+        ruin  1  Hades people=4 food=0 faith=5 coin=10
+
 ### Second-move reply (band 5)
 
 Loki sent the second-move cell off his local commit (not yet pushed): after the opener's
