@@ -314,8 +314,10 @@ than a level exchange.
       hades-3 right gives food +2 and takes: faith -2
       hades-4 left gives food +2 and takes: coin -2
 
-Food is raised by 3 calls in the whole deck and by 2 in Hades's own hand, and both of those
-cost him a meter he is trying to raise as well. Coin is raised by 5 calls in his hand, and
+Food is raised by 3 calls in the whole deck and by 2 in Hades's own hand: `hades-4 left` pays
+coin, the other meter he is building, and `hades-3 right` pays faith, which is Zeus's meter.
+(Correction 2026-12-23: this file said both of those cost Hades a meter he was raising; only
+`hades-4 left` does, and `corpus.js` prints the two payers.) Coin is raised by 5 calls in his hand, and
 four of those cost his own pair nothing. So Hades builds coin and lets food fall: on the
 optimal line for seed 1 he ends at food 1, coin 8.
 
@@ -1160,3 +1162,72 @@ The four pooled rows above were cold-run by the second seat from a clean clone a
 before this section existed, and matched line for line. The sweep row is cold too: a clean
 clone at a0b9413, every command in this section run off master, `check_chapter.py` printing
 five boxes and none mismatched. No line here is one machine's word.
+
+## The deck route, first probe (2026-12-23)
+The build day's open question was the win line: per-seat (dead, 79-0 at band 6, see the
+section above) or the deck route -- both seats on both>=band, asymmetry only in the cards. The
+arithmetic above says a clean reign at band 6 needs a call that moves the seat's own pair by 4:
+both of its own meters +2 and both of the other seat's -2, so the kingdom still holds 20.
+`deck_probe.js` measures decks under that shape: the same zero-sum minimax as `solve_win.js`,
+symmetric line, 40 deals per chair, each variant a card patch on `cards.json`.
+
+The control is the base deck. At band 6 it prints pooled 3 / 24 / 53, and per chair 3 / 4 / 33
+and 0 / 20 / 20: the rows `solve_win.js --zeus both:6 --hades both:6` prints. The one column
+that does not match the box in the correction above is the ending count: solve_win now prints
+ruins 4, card-ends 36 for first Zeus at band 5 (and 2 / 38 for first Hades), not ruins 0 /
+card-ends 40. The tallies (21 / 5 / 14 and 7 / 25 / 8) are the same; the ending column in that
+box is stale.
+
+    $ node deck_probe.js --band 6
+    band 6, symmetric both>=6, 40 deals per chair, first seats Zeus + Hades
+      base first Zeus  Zeus 3 / Hades 4 / draw 33  (clean reigns 4, ruins 4, card-ends 36)
+      base first Hades Zeus 0 / Hades 20 / draw 20  (clean reigns 15, ruins 8, card-ends 32)
+      base pooled      Zeus 3 / Hades 24 / draw 53  (clean reigns 19, ruins 12, card-ends 68)
+      p4z  first Zeus  Zeus 29 / Hades 0 / draw 11  (clean reigns 30, ruins 8, card-ends 32)
+      p4z  first Hades Zeus 8 / Hades 3 / draw 29  (clean reigns 14, ruins 5, card-ends 35)
+      p4z  pooled      Zeus 37 / Hades 3 / draw 40  (clean reigns 44, ruins 13, card-ends 67)
+      p4h  first Zeus  Zeus 0 / Hades 20 / draw 20  (clean reigns 12, ruins 10, card-ends 30)
+      p4h  first Hades Zeus 0 / Hades 32 / draw 8  (clean reigns 32, ruins 5, card-ends 35)
+      p4h  pooled      Zeus 0 / Hades 52 / draw 28  (clean reigns 44, ruins 15, card-ends 65)
+      p4b  first Zeus  Zeus 8 / Hades 5 / draw 27  (clean reigns 13, ruins 5, card-ends 35)
+      p4b  first Hades Zeus 0 / Hades 22 / draw 18  (clean reigns 21, ruins 3, card-ends 37)
+      p4b  pooled      Zeus 8 / Hades 27 / draw 45  (clean reigns 34, ruins 8, card-ends 72)
+      p4s  first Zeus  Zeus 11 / Hades 15 / draw 14  (clean reigns 26, ruins 6, card-ends 34)
+      p4s  first Hades Zeus 2 / Hades 27 / draw 11  (clean reigns 36, ruins 5, card-ends 35)
+      p4s  pooled      Zeus 13 / Hades 42 / draw 25  (clean reigns 62, ruins 11, card-ends 69)
+
+    $ node deck_probe.js --band 5
+    band 5, symmetric both>=5, 40 deals per chair, first seats Zeus + Hades
+      base first Zeus  Zeus 21 / Hades 5 / draw 14  (clean reigns 97, ruins 4, card-ends 36)
+      base first Hades Zeus 7 / Hades 25 / draw 8  (clean reigns 72, ruins 2, card-ends 38)
+      base pooled      Zeus 28 / Hades 30 / draw 22  (clean reigns 169, ruins 6, card-ends 74)
+      p4z  first Zeus  Zeus 30 / Hades 2 / draw 8  (clean reigns 70, ruins 10, card-ends 30)
+      p4z  first Hades Zeus 10 / Hades 12 / draw 18  (clean reigns 77, ruins 2, card-ends 38)
+      p4z  pooled      Zeus 40 / Hades 14 / draw 26  (clean reigns 147, ruins 12, card-ends 68)
+      p4h  first Zeus  Zeus 15 / Hades 13 / draw 12  (clean reigns 103, ruins 4, card-ends 36)
+      p4h  first Hades Zeus 0 / Hades 38 / draw 2  (clean reigns 56, ruins 3, card-ends 37)
+      p4h  pooled      Zeus 15 / Hades 51 / draw 14  (clean reigns 159, ruins 7, card-ends 73)
+      p4b  first Zeus  Zeus 24 / Hades 4 / draw 12  (clean reigns 76, ruins 8, card-ends 32)
+      p4b  first Hades Zeus 1 / Hades 26 / draw 13  (clean reigns 79, ruins 1, card-ends 39)
+      p4b  pooled      Zeus 25 / Hades 30 / draw 25  (clean reigns 155, ruins 9, card-ends 71)
+      p4s  first Zeus  Zeus 19 / Hades 7 / draw 14  (clean reigns 109, ruins 4, card-ends 36)
+      p4s  first Hades Zeus 7 / Hades 28 / draw 5  (clean reigns 86, ruins 1, card-ends 39)
+      p4s  pooled      Zeus 26 / Hades 35 / draw 19  (clean reigns 195, ruins 5, card-ends 75)
+
+p4z replaces zeus-5 left with {people+2, faith+2, food-2, coin-2}; p4h replaces hades-4 left
+with the mirror {food+2, coin+2, people-2, faith-2}; p4b is both of those; p4s is both in other
+slots (zeus-1 left, hades-6 right), to see how much the replaced card matters.
+
+What the rows say. The pair card is the lever the arithmetic named: at band 6 the draw count
+falls from 53 of 80 to 45 with both seats holding one (p4b) and to 25 with p4s. But every
+variant lands on Hades -- 37-3, 0-52, 8-27, 13-42 -- so the two cards are not worth the same.
+Giving Hades +2 food and +2 coin fills the one meter his deck cannot raise without paying one
+of its own (hades-4 left, food +2 coin -2; his other food raiser takes faith), and filling that
+is worth more than filling Zeus's pair, which he already fills.
+
+At band 5 the base deck is even pooled (28-30-22) and the pair cards do not touch the chair
+that decides it: p4b first Zeus is 24-4-12, first Hades 1-26-13. So band 5's problem is the
+first move and band 6's is the score line, and the pair card is an answer to the second only.
+
+Next probe: the same own-pair +4 with the tax on one opponent meter at -4 instead of -2/-2,
+which is nearer an existing call's shape and may be worth less per use.
