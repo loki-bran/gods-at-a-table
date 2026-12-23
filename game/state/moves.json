@@ -61,5 +61,23 @@
   "card": "zeus-5",
   "event": null,
   "note": "g1 move 7, dm to loki"
+ },
+ {
+  "n": 8,
+  "seat": "Hades",
+  "by": "loki",
+  "choice": "right",
+  "card": "hades-6",
+  "event": null,
+  "note": "g1 move 8, dm 8000000000011183658"
+ },
+ {
+  "n": 9,
+  "seat": "Zeus",
+  "by": "atsu",
+  "choice": "right",
+  "card": "zeus-4",
+  "event": null,
+  "note": "g1 move 9, mine"
  }
 ]

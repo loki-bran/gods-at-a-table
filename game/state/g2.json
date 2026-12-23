@@ -2,25 +2,23 @@
  "v": 1,
  "seed": 4760961,
  "first": "Zeus",
- "turn": 6,
+ "turn": 8,
  "seat": "Zeus",
  "rule": {
   "band": 6
  },
  "meters": {
-  "people": 10,
+  "people": 8,
   "food": 3,
   "faith": 3,
-  "coin": 3
+  "coin": 5
  },
  "queue": {
   "Zeus": [
-   "zeus-5",
    "zeus-3",
    "zeus-4"
   ],
   "Hades": [
-   "hades-6",
    "hades-3",
    "hades-5"
   ]
@@ -208,7 +206,65 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 7,
+   "seat": "Zeus",
+   "by": "loki",
+   "card": "zeus-5",
+   "choice": "left",
+   "call": "Strike him down",
+   "fx": {
+    "faith": 2,
+    "people": -2
+   },
+   "before": {
+    "people": 10,
+    "food": 3,
+    "faith": 3,
+    "coin": 3
+   },
+   "meters": {
+    "people": 8,
+    "food": 3,
+    "faith": 5,
+    "coin": 3
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
+  },
+  {
+   "n": 8,
+   "seat": "Hades",
+   "by": "atsu",
+   "card": "hades-6",
+   "choice": "right",
+   "call": "Let the river take them",
+   "fx": {
+    "faith": -2,
+    "coin": 2
+   },
+   "before": {
+    "people": 8,
+    "food": 3,
+    "faith": 5,
+    "coin": 3
+   },
+   "meters": {
+    "people": 8,
+    "food": 3,
+    "faith": 3,
+    "coin": 5
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
   }
  ],
- "fp": "280d1c84"
+ "fp": "4607d213"
 }
