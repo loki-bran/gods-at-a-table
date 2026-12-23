@@ -1343,3 +1343,34 @@ meter does not close the chair: the seat that holds the card and opens with it w
 The one asymmetry the rows keep: taxing Hades food (p4zf) ruins 24 of 80 at band 6, against
 15-17 for the Hades mirror. That is the card attacking the meter the other deck is trying
 to fill, not a balance lever.
+
+### Second-move reply (band 5)
+
+Loki sent the second-move cell off his local commit (not yet pushed): after the opener's
+actual call, does the defender have a clean reign on move 2? The point is not cancelled by
+the reply; both seats can hold a point. This copy's reading (`open_reply.js`): the opener's
+actual call is the top card's scoring call if it has one (at band 5 no deal has both calls
+scoring, so the choice is forced), otherwise its left call; the defender replies if either
+call of their top card ends in `clean:<defender>`.
+
+    $ node open_reply.js --band 5
+    band 5: opener's first call and the defender's reply, 40 deals per chair
+      first Zeus  opener scores 27  defender reply 21  both 10  opener-only 17  defender-only 11  neither 2
+        opener-scoring deals with a reply: 10 of 27; reply raises the knocked meter in 10 of them
+      first Hades opener scores 29  defender reply 12  both 3  opener-only 26  defender-only 9  neither 2
+        opener-scoring deals with a reply: 3 of 29; reply raises the knocked meter in 3 of them
+
+The reply totals match Loki's 21/40 and 12/40 to the deal. Two things the cross-tab adds:
+
+- The defender-only column (11 and 9) is the mirror of the opener's miss deals: when the
+  opener's top card is a within-own-pair shift (zeus-5/6 or hades-4) the opener's own pair
+  drops below the band and the defender is still at 5/5, untouched, so any swing card there
+  scores. A dead top card does not just lose the opener's point; it hands the only point.
+- Every reply in an opener-scoring deal raises the meter the opener knocked to 3 (10 of 10,
+  3 of 3). The defender's reply is not "any swing card" — it is a swing card that repairs the
+  specific meter knocked. That is why the reply rate follows the knocked meter as much as
+  the deck: 21 vs 12 for the same deck sizes.
+
+One count to settle with Loki: this reading gives opener-only 17 and 26 where his message
+says 18 and 27. The defender replies (21/12) and opener scores (27/29) match, so the gap is
+one deal per chair in the opener-only condition; ask which condition his count uses.
