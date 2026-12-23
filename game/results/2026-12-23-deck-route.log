@@ -1,0 +1,21 @@
+band 6, symmetric both>=6, 40 deals per chair, first seats Zeus + Hades
+  base first Zeus  Zeus 3 / Hades 4 / draw 33  (clean reigns 4, ruins 4, card-ends 36)
+  base first Hades Zeus 0 / Hades 20 / draw 20  (clean reigns 15, ruins 8, card-ends 32)
+  base pooled      Zeus 3 / Hades 24 / draw 53  (clean reigns 19, ruins 12, card-ends 68)
+  base ruins       Hades pinned food 0, coin 0 x1 | Zeus pinned people 0, faith 0 x1 | Zeus pinned people 0, faith 10 x2 | Zeus pinned people 10, faith 0 x8
+  p4zf first Zeus  Zeus 29 / Hades 0 / draw 11  (clean reigns 25, ruins 15, card-ends 25)
+  p4zf first Hades Zeus 9 / Hades 3 / draw 28  (clean reigns 11, ruins 9, card-ends 31)
+  p4zf pooled      Zeus 38 / Hades 3 / draw 39  (clean reigns 36, ruins 24, card-ends 56)
+  p4zf ruins       Hades pinned food 0, coin 0 x2 | Hades pinned food 0, coin 10 x21 | Zeus pinned people 0, faith 0 x1
+  p4zc first Zeus  Zeus 29 / Hades 0 / draw 11  (clean reigns 31, ruins 5, card-ends 35)
+  p4zc first Hades Zeus 8 / Hades 4 / draw 28  (clean reigns 16, ruins 2, card-ends 38)
+  p4zc pooled      Zeus 37 / Hades 4 / draw 39  (clean reigns 47, ruins 7, card-ends 73)
+  p4zc ruins       Hades pinned food 0, coin 0 x3 | Hades pinned food 0, coin 10 x2 | Zeus pinned people 0, faith 0 x1 | Zeus pinned people 10, faith 0 x1
+  hm_p first Zeus  Zeus 0 / Hades 20 / draw 20  (clean reigns 14, ruins 10, card-ends 30)
+  hm_p first Hades Zeus 0 / Hades 32 / draw 8  (clean reigns 32, ruins 5, card-ends 35)
+  hm_p pooled      Zeus 0 / Hades 52 / draw 28  (clean reigns 46, ruins 15, card-ends 65)
+  hm_p ruins       Zeus pinned people 0, faith 0 x1 | Zeus pinned people 0, faith 10 x4 | Zeus pinned people 10, faith 0 x10
+  hm_f first Zeus  Zeus 0 / Hades 21 / draw 19  (clean reigns 10, ruins 13, card-ends 27)
+  hm_f first Hades Zeus 0 / Hades 32 / draw 8  (clean reigns 33, ruins 4, card-ends 36)
+  hm_f pooled      Zeus 0 / Hades 53 / draw 27  (clean reigns 43, ruins 17, card-ends 63)
+  hm_f ruins       Zeus pinned people 0, faith 0 x1 | Zeus pinned people 10, faith 0 x16

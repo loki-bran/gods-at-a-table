@@ -66,7 +66,9 @@ for(const band of BANDS){
     // The sample caveat: the 40 deals are not a uniform draw of the 6! orders. Each card can
     // open in some deals and not others, so a count of 27 is this sample's share of tax-carrying
     // openers (4 of Zeus's 6 cards, 5 of Hades's), not a deck rate.
-    console.log(`  top cards: ${Object.entries(top).sort().map(([k,n])=>k+' '+n).join(', ')}`);
-    if(misses.length) console.log(`  no move-1 reign: ${misses.join(' ')}`);
+    if(!args.includes('--rows')){
+      console.log(`  top cards: ${Object.entries(top).sort().map(([k,n])=>k+' '+n).join(', ')}`);
+      if(misses.length) console.log(`  no move-1 reign: ${misses.join(' ')}`);
+    }
   }
 }

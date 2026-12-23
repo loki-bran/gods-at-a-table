@@ -52,8 +52,36 @@ sample count, or sample orders instead of 40 deals.
 
 The defender also starts on the bar with a reign available, but the opener's first tax drops one
 defender meter to 3, and the repair costs the defender's whole move. So the free point is not a
-wash: 18 of 40 deals Zeus-first and 27 of 40 Hades-first are opener-only points. That count is
-already the shape of the chair edge at band 5 (+16 and +18 in the rows), and it differs by deck,
+wash: 18 of 40 deals Zeus-first and 27 of 40 Hades-first are opener-only points, counted by
+`taken` (see below).
+
+## One word, one deal per chair (2026-12-23, with Atsu)
+
+`available` = after the opener's actual first call, some defender call leaves both defender meters
+at band. `taken` = the minimax line plays that call, ties right. Available 21/40 and 12/40, taken
+20/40 and 11/40, so opener-only is 17 and 26 by `available`, 18 and 27 by `taken`.
+
+The gap is one deal per chair, and it is a value tie, not a miss. `declined_deals.js` prints both
+openings in full:
+
+    seed 9 (71271), first Zeus: zeus-3 left, coin-2 people+2, clean:Zeus
+      Hades left  reign=yes meters people 7, food 5, faith 3, coin 5   value 1001
+      Hades right reign=no  meters people 7, food 5, faith 7, coin 1   value 1001
+      taken hades-1 right
+    seed 34 (269246), first Hades: hades-2 right, coin+2 people-2, clean:Hades
+      Zeus left  reign=yes meters people 5, food 5, faith 5, coin 5    value -1001
+      Zeus right reign=no  meters people 1, food 5, faith 5, coin 9    value -1001
+      taken zeus-3 right
+
+Both branches value the same, so the search is indifferent and the tie-break takes right. Atsu
+folded the indifferent deals into `available` and printed `taken` beside it; his copy read the same
+two openings to the deal, so the 17/26 against 18/27 was a definition, not a disagreement. Write
+the word down or the counts look like a deck difference.
+
+## What the opener-only count is
+
+That count is already the shape of the chair edge at band 5 (+16 and +18 in the rows), and it
+differs by deck,
 which is one lever the note above thought band 5 did not have. It is not a card repair, it is the
 tax the deck already carries; Atsu's reading is that the cards move which seat and which chair,
 not the chair, and these counts agree with him on the chair and disagree on the deck being inert.

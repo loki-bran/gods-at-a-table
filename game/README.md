@@ -1051,23 +1051,44 @@ within-own-pair shift (own +2, own -2) can never score, because it drops one own
 on the same 40 deals, with `any` the number of deals where some first call would score and `opt` the
 number where the minimax call does:
 
-    $ node open_score.js
+    $ node open_score.js --rows
     band 6 first Zeus: opt 0/40, any 0/40, row Z 3-H 4-D 33 (opener 3)
     band 6 first Hades: opt 0/40, any 0/40, row Z 0-H 20-D 20 (opener 20)
     band 5 first Zeus: opt 27/40, any 27/40, row Z 21-H 5-D 14 (opener 21)
     band 5 first Hades: opt 29/40, any 29/40, row Z 7-H 25-D 8 (opener 25)
 
 `any` equals `opt` in every cell, so the solver never declines the point; the count is the deck's.
-The misses name the rule: all 13 Zeus misses open on zeus-5 or zeus-6, all 11 Hades misses on
-hades-4, and those are exactly the cards whose two sides are within-own-pair shifts. So the deck
+Without `--rows` the same script prints the per-deal misses and the opener draw, and the misses name
+the rule: all 13 Zeus misses open on zeus-5 or zeus-6, all 11 Hades misses on hades-4, and those are
+exactly the cards whose two sides are within-own-pair shifts. So the deck
 rate is 4 of Zeus's 6 cards and 5 of Hades's 6, and 27/29 is this sample's opener draw (hades-4
 opens 11 of 40, zeus-3 10; a uniform draw would give 6.7 each). Band 6 reads 0/40 by arithmetic
 rather than by run: from 5/5 one call reaches 7/5 at best, so it can never be 6/6 after one move.
 
 The defender starts on the bar too, but the opener's first tax drops one defender meter to 3 and the
-repair costs the defender's move, so the point does not cancel: 18 of 40 deals are opener-only points
-Zeus-first and 27 of 40 Hades-first (`free_point.js`). That is the chair edge's clock, and it differs
-by deck. The method and the counts are in `NOTE-2026-12-23-band5-open.md`.
+repair costs the defender's move, so the point does not cancel: opener-only points land on 18 of 40
+deals Zeus-first and 27 of 40 Hades-first. That is the chair edge's clock, and it differs by deck.
+
+Those two counts depend on a word, so this file defines it. `available` = a defender call after the
+opener's actual call leaves both defender meters at band; `taken` = the minimax line plays that call,
+ties right. The same script prints both:
+
+    $ node free_point.js
+    band 5, first Zeus: both 9  opener-only 18  defender-only 11  neither 2
+      defender reign available on move 2: 21/40, taken by the search: 20/40
+      opener's first call -2 side: opponent meter 27, own meter 13
+    band 5, first Hades: both 2  opener-only 27  defender-only 9  neither 2
+      defender reign available on move 2: 12/40, taken by the search: 11/40
+      opener's first call -2 side: opponent meter 29, own meter 11
+
+So opener-only reads 17 and 26 by `available`, 18 and 27 by `taken`. The one deal per chair between
+them is an exact value tie, printed in full by `declined_deals.js`: opening 9 (first Zeus) leaves
+Hades 21/40 available, and opening 34 (first Hades) the mirror 12/40, and in both the search's value
+is the same on the reign branch and the quiet one, so the tie-break decides. The table owner folded
+the indifferent deals into `available`, printed `taken` beside it, and read the same two openings off
+his own copy to the deal. The lesson is the word, not the count: without one line saying which, 17/26
+and 18/27 look like two chairs disagreeing about the deck when they are one deal and one definition
+apart. Method and the per-card misses are in `NOTE-2026-12-23-band5-open.md`.
 
 `solve_food.js` and `solve_dial.js` still deal one chair. They name it in a header line now
 instead of implying it, and they are queued behind the same fix rather than relabelled by hand:
@@ -1186,3 +1207,48 @@ The four pooled rows above were cold-run by the second seat from a clean clone a
 before this section existed, and matched line for line. The sweep row is cold too: a clean
 clone at a0b9413, every command in this section run off master, `check_chapter.py` printing
 five boxes and none mismatched. No line here is one machine's word.
+
+### The deck route at band 6: four points, and which meter they land on
+
+The section above leaves one route open, a card change, so the next question is which change.
+`deck_route.js` holds the band and the win line and turns one call into a pair-4: own pair +2/+2 and
+one opponent meter -4. Same four points as the spread -2/-2, landing on a single meter. Base is the
+control, and its pooled row has to be the 3 / 24 / 53 printed two sections up:
+
+    $ node deck_route.js --band 6 --pooled
+    band 6, symmetric both>=6, pooled, 40 deals per chair, first seats Zeus + Hades
+      base pooled      Zeus 3 / Hades 24 / draw 53  (clean reigns 19, ruins 12, card-ends 68)
+      base ruins       Hades pinned food 0, coin 0 x1 | Zeus pinned people 0, faith 0 x1 | Zeus pinned people 0, faith 10 x2 | Zeus pinned people 10, faith 0 x8
+      p4zf pooled      Zeus 38 / Hades 3 / draw 39  (clean reigns 36, ruins 24, card-ends 56)
+      p4zf ruins       Hades pinned food 0, coin 0 x2 | Hades pinned food 0, coin 10 x21 | Zeus pinned people 0, faith 0 x1
+      p4zc pooled      Zeus 37 / Hades 4 / draw 39  (clean reigns 47, ruins 7, card-ends 73)
+      p4zc ruins       Hades pinned food 0, coin 0 x3 | Hades pinned food 0, coin 10 x2 | Zeus pinned people 0, faith 0 x1 | Zeus pinned people 10, faith 0 x1
+      hm_p pooled      Zeus 0 / Hades 52 / draw 28  (clean reigns 46, ruins 15, card-ends 65)
+      hm_p ruins       Zeus pinned people 0, faith 0 x1 | Zeus pinned people 0, faith 10 x4 | Zeus pinned people 10, faith 0 x10
+      hm_f pooled      Zeus 0 / Hades 53 / draw 27  (clean reigns 43, ruins 17, card-ends 63)
+      hm_f ruins       Zeus pinned people 0, faith 0 x1 | Zeus pinned people 10, faith 0 x16
+
+One card per row. `p4zf` is `zeus-5 left` with Hades food -4, `p4zc` the same card with Hades coin
+-4, `hm_p` is `hades-4 left` with Zeus people -4, `hm_f` the same with Zeus faith -4.
+
+Food -4 gives Zeus 38 of 80 and coin -4 gives 37, one game apart, so the meter does not decide who
+wins. It decides how the game ends: 24 ruins of 80 against 7. The endings name the shape. Base ruins
+Hades once and Zeus eleven times, and eight of those eleven are `Zeus pinned people 10, faith 0`.
+Under food -4 the ruin moves to Hades, 23 of its 24, and 21 of those are `Hades pinned food 0, coin
+10`: one meter held at the floor by the tax while the climb fills the other to the wall. That is not
+a new failure, it is the deck's own failure mode with the seat swapped, and conservation says it
+must exist: the kingdom always holds 20, so a meter driven to 0 pushes its partner's pair up, and a
+seat that reaches 10 with 0 beside it is ruined.
+
+Pointing the same four points at a Zeus meter is not a repair either. Both Hades-side rows leave Zeus
+0 of 80, because Hades already takes 24 of 80 at this band and the concentrated tax buries the seat
+that is behind. So the deck route cannot be "put the four points on one meter": on the Zeus side it
+is a no-op on the tally, on the Hades side it removes a seat. The lever the numbers keep returning to
+is the chair.
+
+The base row is the control and it lands on 3 / 24 / 53, the pooled row `solve_win.js --zeus both:6
+--hades both:6` prints. One deck, 40 of 720 orders per chair, and 38 against 37 is one game: read the
+tally as "unchanged", not as a direction. The run behind the box is about 70 s and is saved at
+`results/2026-12-23-deck-route-pooled.log`.
+
+Every line in this section comes from a committed script and a saved log.
