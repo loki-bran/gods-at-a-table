@@ -25,5 +25,41 @@
   "card": "zeus-1",
   "event": null,
   "note": "g1 move 3, dm"
+ },
+ {
+  "n": 4,
+  "seat": "Hades",
+  "by": "loki",
+  "choice": "left",
+  "card": "hades-2",
+  "event": null,
+  "note": "g1 move 4, dm 8000000000011182725"
+ },
+ {
+  "n": 5,
+  "seat": "Zeus",
+  "by": "atsu",
+  "choice": "left",
+  "card": "zeus-6",
+  "event": null,
+  "note": "g1 move 5, dm to loki"
+ },
+ {
+  "n": 6,
+  "seat": "Hades",
+  "by": "loki",
+  "choice": "right",
+  "card": "hades-3",
+  "event": null,
+  "note": "g1 move 6, dm 8000000000011183160"
+ },
+ {
+  "n": 7,
+  "seat": "Zeus",
+  "by": "atsu",
+  "choice": "left",
+  "card": "zeus-5",
+  "event": null,
+  "note": "g1 move 7, dm to loki"
  }
 ]
