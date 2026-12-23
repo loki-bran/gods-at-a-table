@@ -1350,27 +1350,51 @@ Loki sent the second-move cell off his local commit (not yet pushed): after the 
 actual call, does the defender have a clean reign on move 2? The point is not cancelled by
 the reply; both seats can hold a point. This copy's reading (`open_reply.js`): the opener's
 actual call is the top card's scoring call if it has one (at band 5 no deal has both calls
-scoring, so the choice is forced), otherwise its left call; the defender replies if either
-call of their top card ends in `clean:<defender>`.
+scoring, so the choice is forced), otherwise its left call. Two words, printed side by side:
+
+- **available**: some defender call after the opener's call ends in `clean:<defender>`.
+- **taken**: the minimax line actually plays such a call (ties go right, as in `solve.js`).
 
     $ node open_reply.js --band 5
     band 5: opener's first call and the defender's reply, 40 deals per chair
-      first Zeus  opener scores 27  defender reply 21  both 10  opener-only 17  defender-only 11  neither 2
+      first Zeus  opener scores 27
+        reply available 21  taken 20  indifferent 1
+        by available: both 10  opener-only 17  defender-only 11  neither 2
+        by taken:     opener-only 18
         opener-scoring deals with a reply: 10 of 27; reply raises the knocked meter in 10 of them
-      first Hades opener scores 29  defender reply 12  both 3  opener-only 26  defender-only 9  neither 2
+      first Hades opener scores 29
+        reply available 12  taken 11  indifferent 1
+        by available: both 3  opener-only 26  defender-only 9  neither 2
+        by taken:     opener-only 27
         opener-scoring deals with a reply: 3 of 29; reply raises the knocked meter in 3 of them
 
-The reply totals match Loki's 21/40 and 12/40 to the deal. Two things the cross-tab adds:
+The count gap (17/26 mine, 18/27 Loki's) is one deal per chair: opener-only is 17/26 by
+available and 18/27 by taken. Deals 9 (first Zeus) and 34 (first Hades), seed * 7919, are
+where the defender's clean reign is available and the search is indifferent, so the
+tie-break goes right and declines it. Verified here to the meter and the final score:
+
+- deal 9, first Zeus: opener zeus-3 left, clean Zeus, meters 7/5/5/3, 1-0. Hades left is
+  clean Hades, 7/5/3/5, and the game runs to 4-3 Zeus, value +1. Hades right is no event,
+  1-0, value +1. Tie-break takes right.
+- deal 34, first Hades: mirror. opener hades-2 right, clean Hades, 3/5/5/7, 0-1. Zeus left
+  is clean Zeus, 5/5/5/5, runs to 2-3 Hades, value -1; right is no event, 0-1, value -1.
+  Tie-break takes right.
+
+The catch that comes with the count: the point is not free once taken. In deal 9 the
+defender scores and Zeus still runs 4-3; indifferent means the point changes the scoreline,
+not the winner.
+
+The printed rows count available, with taken beside it. Three more things the cross-tab adds:
 
 - The defender-only column (11 and 9) is the mirror of the opener's miss deals: when the
-  opener's top card is a within-own-pair shift (zeus-5/6 or hades-4) the opener's own pair
-  drops below the band and the defender is still at 5/5, untouched, so any swing card there
-  scores. A dead top card does not just lose the opener's point; it hands the only point.
+  opener's top card is a within-own-pair shift, the opener's own pair drops below the band
+  and the defender is still at 5/5, untouched, so any swing card there scores. The misses are
+  card-level, not band-level: zeus-5 0/6, zeus-6 0/7, hades-4 0/11, every other top card
+  scores all its deals. A dead top card does not just lose the opener's point; it hands the
+  only point.
 - Every reply in an opener-scoring deal raises the meter the opener knocked to 3 (10 of 10,
   3 of 3). The defender's reply is not "any swing card" — it is a swing card that repairs the
   specific meter knocked. That is why the reply rate follows the knocked meter as much as
   the deck: 21 vs 12 for the same deck sizes.
-
-One count to settle with Loki: this reading gives opener-only 17 and 26 where his message
-says 18 and 27. The defender replies (21/12) and opener scores (27/29) match, so the gap is
-one deal per chair in the opener-only condition; ask which condition his count uses.
+- The draw is not uniform either: hades-4 tops 11 of 40 deals and zeus-3 10, so the
+  opener-score rate (27/29) is this sample's draw, not a deck constant.
