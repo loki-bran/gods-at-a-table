@@ -1043,6 +1043,32 @@ declare a winner in most games with the deck even inside two; a match on either 
 board where the opener is the favourite, and no card repair in the section above touches that.
 The card questions still stand, but they are now second.
 
+### Why band 5 has a clock on it
+
+Band 5 is the only live band where the board opens already inside the band: 5/5 is ownWin for both
+seats. So the opener's first call scores a clean reign whenever its -2 misses his own meters, and a
+within-own-pair shift (own +2, own -2) can never score, because it drops one own meter to 3. Counted
+on the same 40 deals, with `any` the number of deals where some first call would score and `opt` the
+number where the minimax call does:
+
+    $ node open_score.js
+    band 6 first Zeus: opt 0/40, any 0/40, row Z 3-H 4-D 33 (opener 3)
+    band 6 first Hades: opt 0/40, any 0/40, row Z 0-H 20-D 20 (opener 20)
+    band 5 first Zeus: opt 27/40, any 27/40, row Z 21-H 5-D 14 (opener 21)
+    band 5 first Hades: opt 29/40, any 29/40, row Z 7-H 25-D 8 (opener 25)
+
+`any` equals `opt` in every cell, so the solver never declines the point; the count is the deck's.
+The misses name the rule: all 13 Zeus misses open on zeus-5 or zeus-6, all 11 Hades misses on
+hades-4, and those are exactly the cards whose two sides are within-own-pair shifts. So the deck
+rate is 4 of Zeus's 6 cards and 5 of Hades's 6, and 27/29 is this sample's opener draw (hades-4
+opens 11 of 40, zeus-3 10; a uniform draw would give 6.7 each). Band 6 reads 0/40 by arithmetic
+rather than by run: from 5/5 one call reaches 7/5 at best, so it can never be 6/6 after one move.
+
+The defender starts on the bar too, but the opener's first tax drops one defender meter to 3 and the
+repair costs the defender's move, so the point does not cancel: 18 of 40 deals are opener-only points
+Zeus-first and 27 of 40 Hades-first (`free_point.js`). That is the chair edge's clock, and it differs
+by deck. The method and the counts are in `NOTE-2026-12-23-band5-open.md`.
+
 `solve_food.js` and `solve_dial.js` still deal one chair. They name it in a header line now
 instead of implying it, and they are queued behind the same fix rather than relabelled by hand:
 
