@@ -1305,3 +1305,41 @@ holds such a call; at band 6 the count is zero because the start is not on the b
     band 6: opener has a first call that scores a clean reign
       first Zeus  0 of 40 deals
       first Hades 0 of 40 deals
+
+### Tax probe: the Hades mirror (2026-12-23)
+
+The next probe kept the own-pair +4 but taxed one opponent meter at -4 instead of splitting
+-2/-2. Loki took the Zeus side (zeus-5 left: {people+2, faith+2, food-4} = p4zf, or
+{people+2, faith+2, coin-4} = p4zc); this side ran the Hades mirror on hades-4 left:
+{food+2, coin+2, people-4} = hm_p, {food+2, coin+2, faith-4} = hm_f. people-4 mirrors
+Hades's food-4, faith-4 mirrors his coin-4.
+
+Loki's Zeus-side rows reproduced on this copy to the cell, so both sides ran on the same
+engine: band 6 p4zf 38-3-39, p4zc 37-4-39; band 5 p4zf 46-10-24, p4zc 39-18-23.
+
+    $ node deck_probe.js --band 6 --only hm_p     (hm_f)
+    band 6, symmetric both>=6, 40 deals per chair, first seats Zeus + Hades
+      hm_p first Zeus  Zeus 0 / Hades 20 / draw 20
+      hm_p first Hades Zeus 0 / Hades 32 / draw 8
+      hm_p pooled      Zeus 0 / Hades 52 / draw 28  (clean reigns 46, ruins 15, card-ends 65)
+      hm_f pooled      Zeus 0 / Hades 53 / draw 27  (clean reigns 43, ruins 17, card-ends 63)
+
+    $ node deck_probe.js --band 5 --only hm_p     (hm_f)
+    band 5, symmetric both>=5, 40 deals per chair, first seats Zeus + Hades
+      hm_p first Zeus  Zeus 12 / Hades 12 / draw 16
+      hm_p first Hades Zeus 0 / Hades 39 / draw 1
+      hm_p pooled      Zeus 12 / Hades 51 / draw 17  (clean reigns 155, ruins 9, card-ends 71)
+      hm_f pooled      Zeus 9 / Hades 52 / draw 19  (clean reigns 164, ruins 4, card-ends 76)
+
+The mirror behaves the way the Zeus side did with the names swapped. At band 6 the card in
+Hades's hand takes 52-53 of 80; at band 5, with the holder opening it is 39-0-1 (hm_p and
+hm_f both), and with the other seat opening it is 12-12-16 / 9-13-18. The Zeus side mirrors
+that: opening with the card 32-1-7 (p4zf) / 30-2-8 (p4zc), opening against it 14-9-17 /
+9-16-15.
+
+So the tax card is no closer to balance than the pair card. Concentration on one opponent
+meter does not close the chair: the seat that holds the card and opens with it wins at about
+10:1 to 39:0, and the pooled row only ever moves toward whichever seat was handed the card.
+The one asymmetry the rows keep: taxing Hades food (p4zf) ruins 24 of 80 at band 6, against
+15-17 for the Hades mirror. That is the card attacking the meter the other deck is trying
+to fill, not a balance lever.

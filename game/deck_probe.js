@@ -43,6 +43,14 @@ const VARIANTS={
   // b2: the same shift put on a Hades slot that is not already that shape (hades-1 left is
   // coin+2 / faith-2), so both decks change: Hades then holds two shift cards.
   b2: c=>{setCard(c,'zeus-5','left','The sky answers',{people:2,faith:-2}); setCard(c,'hades-1','left','Raise the fare',{food:2,coin:-2}); return c;},
+  // Tax probe, Zeus side (Loki's rows, run here to check my copy): own pair +4, one
+  // opponent meter -4 instead of the split -2/-2. p4zf taxes Hades food, p4zc Hades coin.
+  p4zf: c=>{setCard(c,'zeus-5','left','The sky answers',{people:2,faith:2,food:-4}); return c;},
+  p4zc: c=>{setCard(c,'zeus-5','left','The sky answers',{people:2,faith:2,coin:-4}); return c;},
+  // Tax probe, Hades mirror: own pair (food, coin) +4, one Zeus meter -4. The mirror of
+  // p4zf is hm_p (Zeus people -4); the mirror of p4zc is hm_f (Zeus faith -4).
+  hm_p: c=>{setCard(c,'hades-4','left','Open everything',{food:2,coin:2,people:-4}); return c;},
+  hm_f: c=>{setCard(c,'hades-4','left','Open everything',{food:2,coin:2,faith:-4}); return c;},
 };
 
 function valueWithMemo(cards){
@@ -87,7 +95,7 @@ function run(name, cards, first){
 }
 
 console.log(`band ${BAND}, symmetric both>=${BAND}, 40 deals per chair, first seats ${SEATS.join(' + ')}`);
-const ALL=['base','p4z','p4h','p4b','p4s','a1','a2','b','b2'];
+const ALL=['base','p4z','p4h','p4b','p4s','a1','a2','b','b2','p4zf','p4zc','hm_p','hm_f'];
 if(ONLY && !ALL.includes(ONLY)){console.error('unknown variant '+ONLY+'; have '+ALL.join(', ')); process.exit(2);}
 for(const name of (ONLY ? [ONLY] : ['base','p4z','p4h','p4b','p4s'])){
   const cards=VARIANTS[name](clone(base));
