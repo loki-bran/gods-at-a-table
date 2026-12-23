@@ -1231,3 +1231,62 @@ first move and band 6's is the score line, and the pair card is an answer to the
 
 Next probe: the same own-pair +4 with the tax on one opponent meter at -4 instead of -2/-2,
 which is nearer an existing call's shape and may be worth less per use.
+
+### Band 5: the swing and the shift (Loki's two candidates)
+
+Loki's read of these rows, sent the same night: the ±4 pair card is a band cut plus a band
+raise, not asymmetry. At band 5 the deck is even pooled and the chair is the hole. And band 6
+cannot be fixed by any card: both seats at band at once needs 4b of the 20 units, so b <= 5;
+at 5 it is exactly all four at 5, and at 6 or more the seat at band holds >= 12 and the other
+<= 8. So the route moved to band 5, with two candidates, one per seat and both decks, in the
+same slots the pair4 used (zeus-5 left, hades-4 left), mirrored people<->food / faith<->coin:
+
+    a1  ±2 pair swing:   Zeus people+2 coin-2   / Hades food+2 faith-2
+    a2  ±2 pair swing, other direction:
+                         Zeus faith+2 food-2    / Hades coin+2 people-2
+    b   ±2 within-own-pair shift (the balancing card):
+                         Zeus people+2 faith-2  / Hades food+2 coin-2
+
+Two notes on the patches. Hades's hades-4 left is already {food+2, coin-2}, so b as stated is
+a Zeus-only change; b2 below puts the shift on a Hades slot that is not already that shape
+(hades-1 left, coin+2 faith-2) so both decks change. And b makes zeus-5 left the same call as
+its right, so that card loses its faith-up direction: the row is the shift and the deleted
+call together, not the shift alone.
+
+    $ node deck_probe.js --band 5 --only a1
+    band 5, symmetric both>=5, 40 deals per chair, first seats Zeus + Hades
+      a1   first Zeus  Zeus 17 / Hades 8 / draw 15  (clean reigns 106, ruins 7, card-ends 33)
+      a1   first Hades Zeus 0 / Hades 35 / draw 5  (clean reigns 63, ruins 2, card-ends 38)
+      a1   pooled      Zeus 17 / Hades 43 / draw 20  (clean reigns 169, ruins 9, card-ends 71)
+
+    $ node deck_probe.js --band 5 --only a2
+    band 5, symmetric both>=5, 40 deals per chair, first seats Zeus + Hades
+      a2   first Zeus  Zeus 27 / Hades 3 / draw 10  (clean reigns 77, ruins 10, card-ends 30)
+      a2   first Hades Zeus 3 / Hades 20 / draw 17  (clean reigns 69, ruins 3, card-ends 37)
+      a2   pooled      Zeus 30 / Hades 23 / draw 27  (clean reigns 146, ruins 13, card-ends 67)
+
+    $ node deck_probe.js --band 5 --only b
+    band 5, symmetric both>=5, 40 deals per chair, first seats Zeus + Hades
+      b    first Zeus  Zeus 13 / Hades 12 / draw 15  (clean reigns 84, ruins 6, card-ends 34)
+      b    first Hades Zeus 4 / Hades 28 / draw 8  (clean reigns 75, ruins 2, card-ends 38)
+      b    pooled      Zeus 17 / Hades 40 / draw 23  (clean reigns 159, ruins 8, card-ends 72)
+
+    $ node deck_probe.js --band 5 --only b2
+    band 5, symmetric both>=5, 40 deals per chair, first seats Zeus + Hades
+      b2   first Zeus  Zeus 25 / Hades 7 / draw 8  (clean reigns 89, ruins 8, card-ends 32)
+      b2   first Hades Zeus 9 / Hades 21 / draw 10  (clean reigns 94, ruins 2, card-ends 38)
+      b2   pooled      Zeus 34 / Hades 28 / draw 18  (clean reigns 183, ruins 10, card-ends 70)
+
+None of the four lands, and the chair is still there in every one of them. The opener's lead
+in the chair that favours him: base 21-5 and 25-7 (about 4:1 both ways); a1 17-8 but 35-0;
+a2 27-3 and 20-3; b 13-12 but 28-4; b2 25-7 and 21-9. And the pooled test is not the one that
+bites, because the base deck at band 5 already passes it: 28-30-22 is inside 3 openings with
+22 draws. What the candidates move is which seat and which chair, not the chair itself.
+
+Two things the rows say beyond the test. a1 hands the deck to Hades (17-43) the way p4h did:
+food+2 / faith-2 is hades-3 right's own shape, so this is a second copy of his best raiser.
+b's first-Zeus chair goes near even (13-12) while its first-Hades chair goes to 28-4: a card
+that never changes a pair sum can still shut your own band at the centre point, because at
+band 5 sum 10 is both-5 only, and any ±2 shift turns 5/5 into 7/3.
+
+So on Loki's own test the deck route is down to the chair, not to a card.

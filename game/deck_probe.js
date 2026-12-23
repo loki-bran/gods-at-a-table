@@ -31,6 +31,18 @@ const VARIANTS={
   // Both seats, but the pair4 is a tax-only-for-opponent call (same shape, other card slot)
   // to see if the slot matters: zeus-1 left, hades-6 right.
   p4s: c=>{setCard(c,'zeus-1','left','The thunder falls',P4.Zeus); setCard(c,'hades-6','right','The river answers',P4.Hades); return c;},
+  // Loki's band-5 candidates, in the p4b slots (zeus-5 left, hades-4 left), one per seat,
+  // mirrored people<->food / faith<->coin so the seats hold the same shape.
+  // a1: ±2 pair swing, own people +2 / opponent coin -2 (Hades: own food +2 / opp faith -2).
+  a1: c=>{setCard(c,'zeus-5','left','The sky answers',{people:2,coin:-2}); setCard(c,'hades-4','left','Open everything',{food:2,faith:-2}); return c;},
+  // a2: ±2 pair swing, the other direction: own faith +2 / opp food -2 (Hades: coin +2 / people -2).
+  a2: c=>{setCard(c,'zeus-5','left','The sky answers',{faith:2,food:-2}); setCard(c,'hades-4','left','Open everything',{coin:2,people:-2}); return c;},
+  // b: ±2 within-own-pair shift, own people +2 / own faith -2 (Hades: food +2 / coin -2).
+  // Hades's hades-4 left is already {food+2, coin-2}, so b is a Zeus-only change.
+  b: c=>{setCard(c,'zeus-5','left','The sky answers',{people:2,faith:-2}); return c;},
+  // b2: the same shift put on a Hades slot that is not already that shape (hades-1 left is
+  // coin+2 / faith-2), so both decks change: Hades then holds two shift cards.
+  b2: c=>{setCard(c,'zeus-5','left','The sky answers',{people:2,faith:-2}); setCard(c,'hades-1','left','Raise the fare',{food:2,coin:-2}); return c;},
 };
 
 function valueWithMemo(cards){
@@ -75,8 +87,9 @@ function run(name, cards, first){
 }
 
 console.log(`band ${BAND}, symmetric both>=${BAND}, 40 deals per chair, first seats ${SEATS.join(' + ')}`);
-for(const name of ['base','p4z','p4h','p4b','p4s']){
-  if(ONLY && name!==ONLY) continue;
+const ALL=['base','p4z','p4h','p4b','p4s','a1','a2','b','b2'];
+if(ONLY && !ALL.includes(ONLY)){console.error('unknown variant '+ONLY+'; have '+ALL.join(', ')); process.exit(2);}
+for(const name of (ONLY ? [ONLY] : ['base','p4z','p4h','p4b','p4s'])){
   const cards=VARIANTS[name](clone(base));
   const rows=SEATS.map(f=>run(name,cards,f));
   const all={z:0,h:0,d:0,reigns:0,ruins:0,cardsEnd:0};
