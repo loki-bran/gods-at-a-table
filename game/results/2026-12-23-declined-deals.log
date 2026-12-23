@@ -1,0 +1,13 @@
+seed 9 (71271), first Zeus
+  opener Zeus zeus-3 left fx={"coin":-2,"people":2} event=clean:Zeus
+  Hades left  reign=yes meters=people 7, food 5, faith 3, coin 5 value=1001
+  Hades right reign=no  meters=people 7, food 5, faith 7, coin 1 value=1001
+  taken hades-1 right fx={"faith":2,"coin":-2} event=null
+  final: cards score 1-0
+seed 34 (269246), first Hades
+  opener Hades hades-2 right fx={"coin":2,"people":-2} event=clean:Hades
+  Zeus left  reign=yes meters=people 5, food 5, faith 5, coin 5 value=-1001
+  Zeus right reign=no  meters=people 1, food 5, faith 5, coin 9 value=-1001
+  taken zeus-3 right fx={"people":-2,"coin":2} event=null
+  final: cards score 0-1
+2 declining deal(s) over 80 games (40 deals x 2 chairs)
