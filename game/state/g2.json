@@ -2,20 +2,19 @@
  "v": 1,
  "seed": 4760961,
  "first": "Zeus",
- "turn": 8,
- "seat": "Zeus",
+ "turn": 9,
+ "seat": "Hades",
  "rule": {
   "band": 6
  },
  "meters": {
-  "people": 8,
+  "people": 10,
   "food": 3,
   "faith": 3,
-  "coin": 5
+  "coin": 3
  },
  "queue": {
   "Zeus": [
-   "zeus-3",
    "zeus-4"
   ],
   "Hades": [
@@ -264,7 +263,36 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 9,
+   "seat": "Zeus",
+   "by": "loki",
+   "card": "zeus-3",
+   "choice": "left",
+   "call": "Forge it",
+   "fx": {
+    "coin": -2,
+    "people": 2
+   },
+   "before": {
+    "people": 8,
+    "food": 3,
+    "faith": 3,
+    "coin": 5
+   },
+   "meters": {
+    "people": 10,
+    "food": 3,
+    "faith": 3,
+    "coin": 3
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
   }
  ],
- "fp": "4607d213"
+ "fp": "60fd43a0"
 }

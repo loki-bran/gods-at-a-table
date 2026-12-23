@@ -79,5 +79,14 @@
   "card": "zeus-4",
   "event": null,
   "note": "g1 move 9, mine"
+ },
+ {
+  "n": 10,
+  "seat": "Hades",
+  "by": "loki",
+  "choice": "left",
+  "card": "hades-1",
+  "event": null,
+  "note": "g1 move 10, dm 8000000000011184465"
  }
 ]
