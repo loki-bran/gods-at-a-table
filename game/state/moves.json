@@ -4,17 +4,8 @@
   "seat": "Zeus",
   "by": "atsu",
   "choice": "right",
-  "card": "zeus-5",
+  "card": "zeus-2",
   "event": null,
-  "note": "dm 8000000000008855736"
- },
- {
-  "n": 2,
-  "seat": "Hades",
-  "by": "loki",
-  "choice": "right",
-  "card": "hades-5",
-  "event": null,
-  "note": "loki hades-5 right, reply to dm"
+  "note": "g1 move 1, dm to loki"
  }
 ]

@@ -1,33 +1,33 @@
 {
  "v": 1,
- "seed": 582002,
+ "seed": 9464479,
  "first": "Zeus",
- "turn": 2,
- "seat": "Zeus",
+ "turn": 1,
+ "seat": "Hades",
  "rule": {
-  "band": 6,
-  "end": "fillzero"
+  "band": 6
  },
  "meters": {
   "people": 5,
-  "food": 5,
-  "faith": 3,
-  "coin": 7
+  "food": 3,
+  "faith": 7,
+  "coin": 5
  },
  "queue": {
   "Zeus": [
-   "zeus-3",
-   "zeus-4",
    "zeus-1",
    "zeus-6",
-   "zeus-2"
+   "zeus-5",
+   "zeus-4",
+   "zeus-3"
   ],
   "Hades": [
-   "hades-1",
-   "hades-4",
-   "hades-6",
+   "hades-5",
+   "hades-2",
    "hades-3",
-   "hades-2"
+   "hades-6",
+   "hades-1",
+   "hades-4"
   ]
  },
  "armed": {
@@ -44,12 +44,12 @@
    "n": 1,
    "seat": "Zeus",
    "by": "atsu",
-   "card": "zeus-5",
+   "card": "zeus-2",
    "choice": "right",
-   "call": "Look away, the market decides",
+   "call": "Keep the sky clear for the festival",
    "fx": {
-    "people": 2,
-    "faith": -2
+    "faith": 2,
+    "food": -2
    },
    "before": {
     "people": 5,
@@ -58,39 +58,10 @@
     "coin": 5
    },
    "meters": {
-    "people": 7,
-    "food": 5,
-    "faith": 3,
-    "coin": 5
-   },
-   "score": {
-    "Zeus": 0,
-    "Hades": 0
-   },
-   "event": null
-  },
-  {
-   "n": 2,
-   "seat": "Hades",
-   "by": "loki",
-   "card": "hades-5",
-   "choice": "right",
-   "call": "Take the crown, keep her down",
-   "fx": {
-    "coin": 2,
-    "people": -2
-   },
-   "before": {
-    "people": 7,
-    "food": 5,
-    "faith": 3,
-    "coin": 5
-   },
-   "meters": {
     "people": 5,
-    "food": 5,
-    "faith": 3,
-    "coin": 7
+    "food": 3,
+    "faith": 7,
+    "coin": 5
    },
    "score": {
     "Zeus": 0,
@@ -99,5 +70,5 @@
    "event": null
   }
  ],
- "fp": "1bf26dbe"
+ "fp": "6ed78e0e"
 }
