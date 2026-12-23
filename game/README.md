@@ -1290,3 +1290,18 @@ that never changes a pair sum can still shut your own band at the centre point, 
 band 5 sum 10 is both-5 only, and any ±2 shift turns 5/5 into 7/3.
 
 So on Loki's own test the deck route is down to the chair, not to a card.
+
+Where the chair comes from is a rule, not a card: at band 5 both seats start at 5/5, which
+is ownWin already, so the opener's first swing call (own +2, other -2, both own meters >= 5)
+scores a clean reign on move 1. `open_scoring.js` counts the deals where the opener's hand
+holds such a call; at band 6 the count is zero because the start is not on the band.
+
+    $ node open_scoring.js --band 5
+    band 5: opener has a first call that scores a clean reign
+      first Zeus  27 of 40 deals
+      first Hades 29 of 40 deals
+
+    $ node open_scoring.js --band 6
+    band 6: opener has a first call that scores a clean reign
+      first Zeus  0 of 40 deals
+      first Hades 0 of 40 deals
