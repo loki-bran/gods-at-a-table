@@ -13,25 +13,64 @@ pair, summed over the six cards.
     Zeus   8   [zeus-1 2, zeus-2 2, zeus-3 2, zeus-4 2, zeus-5 0, zeus-6 0]
     Hades 10   [hades-1 2, hades-2 2, hades-3 2, hades-4 0, hades-5 2, hades-6 2]
 
-The whole gap is one card. `zeus-5` and `zeus-6` are the same option-set with left and right
-swapped (faith+2 / people-2 and its reverse), so Zeus carries two zero-net cards against
-Hades's one, `hades-4`. Within-deck duplicate option-sets: Zeus `zeus-3`/`zeus-4` and
-`zeus-5`/`zeus-6`; Hades `hades-2`/`hades-5`. Under the seat swap people<->food,
-faith<->coin, three cards have no twin at all: `zeus-1`, `hades-1`, `hades-6`.
+The gap is 2 points, one 2-point card's worth, but not one card (see the twin map below).
+`zeus-5` and `zeus-6` are the same option-set with left and right swapped (faith+2 / people-2
+and its reverse), so Zeus carries two zero-net cards against Hades's one, `hades-4`.
+Within-deck duplicate option-sets: Zeus `zeus-3`/`zeus-4` and `zeus-5`/`zeus-6`; Hades
+`hades-2`/`hades-5`. Under the seat swap people<->food, faith<->coin: `zeus-1` and `hades-6`
+have no image at all, `hades-1` is its own image.
+
+## The twin map (Loki's refinement, 00:57)
+
+The mirror is not a bijection. Under people<->food, faith<->coin:
+
+    z1 -> none        h1 -> itself     h6 -> none
+    z2 -> h2, h5 (and same-set z3, z4)        z3, z4 -> h3        z5, z6 -> h4
+
+Ledger for the 2 points (each entry is a card's own-net headroom, 2 except z6 = 0):
+
+    +2 h1 (self-mirror)  +2 h6 (no image)  -2 z1 (no image)
+    +2 h5 (duplicate image of z2)  -2 z4 (duplicate image of z3)
+     0 z6 (duplicate image of z5, worth zero)
+    = +2 = 10 - 8
+
+So the gap is numerically one 2-point card, but the deck is not one swapped card off a
+mirror: it is three orphans (z1, h1, h6) and two 2-point duplicates (h5, z4) plus a zero.
 
 ## The draws
 
 Loki's tiebreak, put in `value()`: on a cards ending with level score, higher own-meter total
-wins, priced +-(1000 + own diff). Band 6, first Zeus, seeds 1..40 (*7919), 40 deals:
+wins. Band 6, first Zeus, seeds 1..40 (*7919), 40 deals:
 
     base      Zeus 3 / Hades 4 / draw 33
     tiebreak  Zeus 3 / Hades 37 / draw 0     all 33 draws decided; Hades 37 of 40
 
-Pooled both chairs: base 3/24/53 -> tiebreak 3/77/0. Mean Hades own-total margin on the 33
-Zeus-first draws is +3.61 (Hades leads 27, Zeus 4, level 2). At band 7 and 8 under tiebreak
-play my 40-line mean Hades margin reads +3.27 and +0.85 where Loki's message reads +1.88 and
-+1.48; base band-8 draws do read +1.48 on both. Same direction at every band, two of the
-three magnitudes are a different statistic and are not lined up yet.
+Pooled both chairs: base 3/24/53 -> tiebreak 3/77/0.
+
+## The margin row does not stand: both a price and a walk pick it
+
+`node measure_margin.js` prints all twelve rows. Mean Hades own diff over the 40 lines
+(first Zeus), 2026-12-24:
+
+    band  base R  base L   d L    d R    1000+d R  1000+d L
+    6     2.88   -3.90    3.60   5.10   3.60      3.08
+    7     1.88   -4.70    3.33   4.95   3.27      2.58
+    8     1.48   -6.13    3.85   3.85   0.85      0.30
+
+Loki's 3.60/3.33/3.85 = tiebreak priced at the own diff d, ties walked left.
+Our 3.60/3.27/0.85 = tiebreak priced +-(1000 + d), ties walked right. Neither is a dropped
+digit; the price of a tiebreak win changes the play (at 1000+d all 40 band-8 lines end in
+ruin, at d all 40 end in cards), and on base every line is worth 0 so "the optimal line"
+is just whatever the walk takes: same deals, +2.88 or -3.90.
+
+And the margin is not evidence anyway (Loki's point, agreed): when the tiebreak is "higher
+own total wins", the own-total margin on lines it decided is the rule, read back. What
+stands without an operator: deck headroom 10 vs 8, the 33-of-33 cards-0-0 endings at band 6,
+and the base 3-24-53 tally. The margin row is retracted as a finding.
+
+Strikethrough of the earlier text: "mean margin +3.27/+0.85 where Loki reads +1.88/+1.48,
+same direction at every band" - that compared a tiebreak row to a base row. The base band-8
+mean +1.48 does reproduce; it is walk-right only.
 
 ## What it corrects
 
