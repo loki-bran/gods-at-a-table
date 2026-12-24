@@ -27,8 +27,6 @@ function value(st){
 }
 
 function line(band,first){
-  MEMO.clear();
-  let cur=e.init(1*7919,cards,first,{band}); // only used to warm the memo shape once
   return function(seed){
     MEMO.clear();
     let s=e.init(seed*7919,cards,first,{band});
