@@ -2,24 +2,20 @@
  "v": 1,
  "seed": 9464479,
  "first": "Zeus",
- "turn": 10,
- "seat": "Zeus",
+ "turn": 12,
+ "seat": "Hades",
  "rule": {
   "band": 6
  },
  "meters": {
-  "people": 9,
-  "food": 3,
+  "people": 10,
+  "food": 5,
   "faith": 1,
-  "coin": 7
+  "coin": 3
  },
  "queue": {
-  "Zeus": [
-   "zeus-3"
-  ],
-  "Hades": [
-   "hades-4"
-  ]
+  "Zeus": [],
+  "Hades": []
  },
  "armed": {
   "Zeus": true,
@@ -29,7 +25,12 @@
   "Zeus": 0,
   "Hades": 0
  },
- "over": null,
+ "over": {
+  "kind": "cards",
+  "loser": null,
+  "winner": null,
+  "why": "deck empty, 0-0"
+ },
  "log": [
   {
    "n": 1,
@@ -320,7 +321,65 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 11,
+   "seat": "Zeus",
+   "by": "atsu",
+   "card": "zeus-3",
+   "choice": "left",
+   "call": "Forge it",
+   "fx": {
+    "coin": -2,
+    "people": 2
+   },
+   "before": {
+    "people": 9,
+    "food": 3,
+    "faith": 1,
+    "coin": 7
+   },
+   "meters": {
+    "people": 10,
+    "food": 3,
+    "faith": 1,
+    "coin": 5
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
+  },
+  {
+   "n": 12,
+   "seat": "Hades",
+   "by": "loki",
+   "card": "hades-4",
+   "choice": "left",
+   "call": "Open the vaults",
+   "fx": {
+    "food": 2,
+    "coin": -2
+   },
+   "before": {
+    "people": 10,
+    "food": 3,
+    "faith": 1,
+    "coin": 5
+   },
+   "meters": {
+    "people": 10,
+    "food": 5,
+    "faith": 1,
+    "coin": 3
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": "cards"
   }
  ],
- "fp": "1f058060"
+ "fp": "38437929"
 }

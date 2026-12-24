@@ -88,5 +88,23 @@
   "card": "hades-1",
   "event": null,
   "note": "g1 move 10, dm 8000000000011184465"
+ },
+ {
+  "n": 11,
+  "seat": "Zeus",
+  "by": "atsu",
+  "choice": "left",
+  "card": "zeus-3",
+  "event": null,
+  "note": "FILL by agreement (MATCH 2026-12-23): remaining leg left, not a played call; fp 0c636818"
+ },
+ {
+  "n": 12,
+  "seat": "Hades",
+  "by": "loki",
+  "choice": "left",
+  "card": "hades-4",
+  "event": "cards",
+  "note": "FILL by agreement (MATCH 2026-12-23): remaining leg left, not a played call; fp 38437929"
  }
 ]

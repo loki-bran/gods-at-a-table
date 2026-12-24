@@ -2,25 +2,20 @@
  "v": 1,
  "seed": 4760961,
  "first": "Zeus",
- "turn": 9,
+ "turn": 12,
  "seat": "Hades",
  "rule": {
   "band": 6
  },
  "meters": {
   "people": 10,
-  "food": 3,
-  "faith": 3,
+  "food": 1,
+  "faith": 5,
   "coin": 3
  },
  "queue": {
-  "Zeus": [
-   "zeus-4"
-  ],
-  "Hades": [
-   "hades-3",
-   "hades-5"
-  ]
+  "Zeus": [],
+  "Hades": []
  },
  "armed": {
   "Zeus": true,
@@ -30,7 +25,12 @@
   "Zeus": 0,
   "Hades": 0
  },
- "over": null,
+ "over": {
+  "kind": "cards",
+  "loser": null,
+  "winner": null,
+  "why": "deck empty, 0-0"
+ },
  "log": [
   {
    "n": 1,
@@ -292,7 +292,94 @@
     "Hades": 0
    },
    "event": null
+  },
+  {
+   "n": 10,
+   "seat": "Hades",
+   "by": "atsu",
+   "card": "hades-3",
+   "choice": "left",
+   "call": "Honour it, feed the shades",
+   "fx": {
+    "faith": 2,
+    "food": -2
+   },
+   "before": {
+    "people": 10,
+    "food": 3,
+    "faith": 3,
+    "coin": 3
+   },
+   "meters": {
+    "people": 10,
+    "food": 1,
+    "faith": 5,
+    "coin": 3
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
+  },
+  {
+   "n": 11,
+   "seat": "Zeus",
+   "by": "loki",
+   "card": "zeus-4",
+   "choice": "left",
+   "call": "Favour the one with gold",
+   "fx": {
+    "coin": 2,
+    "people": -2
+   },
+   "before": {
+    "people": 10,
+    "food": 1,
+    "faith": 5,
+    "coin": 3
+   },
+   "meters": {
+    "people": 8,
+    "food": 1,
+    "faith": 5,
+    "coin": 5
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": null
+  },
+  {
+   "n": 12,
+   "seat": "Hades",
+   "by": "atsu",
+   "card": "hades-5",
+   "choice": "left",
+   "call": "Let her up",
+   "fx": {
+    "people": 2,
+    "coin": -2
+   },
+   "before": {
+    "people": 8,
+    "food": 1,
+    "faith": 5,
+    "coin": 5
+   },
+   "meters": {
+    "people": 10,
+    "food": 1,
+    "faith": 5,
+    "coin": 3
+   },
+   "score": {
+    "Zeus": 0,
+    "Hades": 0
+   },
+   "event": "cards"
   }
  ],
- "fp": "60fd43a0"
+ "fp": "755ee640"
 }
