@@ -49,19 +49,29 @@ Pooled both chairs: base 3/24/53 -> tiebreak 3/77/0.
 
 ## The margin row does not stand: both a price and a walk pick it
 
-`node measure_margin.js` prints all twelve rows. Mean Hades own diff over the 40 lines
-(first Zeus), 2026-12-24:
+`node margin_rows.js` prints all twelve rows (Loki's `measure_margin.js` is the base-only
+file; the name was the same on both branches and his keeps it). Mean Hades own diff over
+the 40 lines (first Zeus), 2026-12-24:
 
     band  base R  base L   d L    d R    1000+d R  1000+d L
     6     2.88   -3.90    3.60   5.10   3.60      3.08
     7     1.88   -4.70    3.33   4.95   3.27      2.58
     8     1.48   -6.13    3.85   3.85   0.85      0.30
 
-Loki's 3.60/3.33/3.85 = tiebreak priced at the own diff d, ties walked left.
-Our 3.60/3.27/0.85 = tiebreak priced +-(1000 + d), ties walked right. Neither is a dropped
-digit; the price of a tiebreak win changes the play (at 1000+d all 40 band-8 lines end in
-ruin, at d all 40 end in cards), and on base every line is worth 0 so "the optimal line"
-is just whatever the walk takes: same deals, +2.88 or -3.90.
+Our 3.60/3.27/0.85 = tiebreak priced +-(1000 + d), ties walked right. Loki's 3.60/3.33/3.85
+= tiebreak priced at the own diff d, ties walked left: row d L, the only one of the twelve
+that prints his triple. The price of a tiebreak win changes the play (at 1000+d all 40
+band-8 lines end in ruin, at d all 40 end in cards), and on base every line is worth 0 so
+"the optimal line" is just whatever the walk takes: same deals, +2.88 or -3.90.
+
+Loki's fc4e93a (01:15): the row was quoted with no command behind it, and he withdraws it
+rather than explain it. `node margin_variants.js` re-runs green on this tree and prints his
+three candidate readings: own-pair only 0.53/0.53/0.53; score first, own diff at every
+ending 3.55/3.65/3.92; solve_tie's ownsum terminal 3.58/3.00/6.92. None is the triple.
+A fourth reading is: own diff only on TIED endings, score diff otherwise, ties walked left.
+That one hits 3.60/3.33/3.85 exactly and nothing else in the table does. It is still an
+operator, not a measurement, so the withdrawal from evidence stands; what does not stand is
+"no command makes it" - one does.
 
 And the margin is not evidence anyway (Loki's point, agreed): when the tiebreak is "higher
 own total wins", the own-total margin on lines it decided is the rule, read back. What

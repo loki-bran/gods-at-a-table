@@ -1,57 +1,104 @@
-// What decides the "mean Hades own-meter margin" on optimal lines?
-// Run: node measure_margin.js   (no args; bands 6/7/8, first Zeus, seeds 1..40 *7919)
-// 2026-12-24: reprints the row that disagreed with Loki (his 3.60/3.33/3.85 vs our 3.60/3.27/0.85).
-// Two operator choices move that number:
-//   price: how a cards-0-0 tie-break is scored in value()
-//          - "d"      : higher own-meter total wins, scored as the signed own diff d (Loki's rule)
-//          - "1000+d" : the tie-break win is priced as a full win plus d (what we ran at 09e482b)
-//          - "base"   : no tie-break, value = score diff = 0 on every cards 0-0 ending
-//   walk:  which of two equal-valued moves the play loop takes (R: later on ties, L: earlier)
-// On a cards 0-0 ending ALL lines have the same value under base, so "the optimal line" is
-// not unique and the mean margin is a property of the walk, not of the game.
-const e = require("./engine.js"), cards = require("./cards.json");
-const own = { Zeus: ["people", "faith"], Hades: ["food", "coin"] };
-const sum = (st, g) => own[g].reduce((t, m) => t + st.meters[m], 0);
+// The material margin under the shipped value, and the control that shows the number is
+// the branch order, not the board.
+//   node measure_margin.js
+// value() is solve.js's value: score-only at every terminal. At band 6 most terminals are
+// cards 0-0, so those leaves all tie at 0 and the branch reduce's comparison decides which
+// line gets played. That comparison is an operator, not a measurement, so this prints both
+// orders. The board statement that survives is in count_cards.js: own-meter headroom 10 vs 8.
+const e=require("./engine.js"), cards=require("./cards.json");
+const OWN={Zeus:["people","faith"],Hades:["food","coin"]};
+const own=(st,g)=>OWN[g].reduce((t,m)=>t+st.meters[m],0);
+const MEMO=new Map();
 
-function solve(band, price, walk) {
-  const memo = new Map();
-  const tb = d => price === "d" ? d : price === "1000+d" ? (d > 0 ? 1000 + d : d < 0 ? -1000 + d : 0) : null;
-  function value(st) {
-    const key = [st.seat, e.METERS.map(m => st.meters[m]).join(","),
-      st.queue.Zeus.join(",") + "/" + st.queue.Hades.join(","), st.armed.Zeus + st.armed.Hades,
-      st.score.Zeus + "," + st.score.Hades, st.over ? st.over.kind + ":" + st.over.loser : "-"].join("|");
-    if (memo.has(key)) return memo.get(key);
-    let out;
-    if (st.over) {
-      if (st.over.kind === "ruin") out = st.over.loser === "Zeus" ? -1000 + st.score.Zeus - st.score.Hades : 1000 + st.score.Zeus - st.score.Hades;
-      else if (tb && st.score.Zeus === st.score.Hades) out = tb(sum(st, "Zeus") - sum(st, "Hades"));
-      else out = st.score.Zeus - st.score.Hades;
-    } else {
-      const v = ["left", "right"].map(ch => value(e.move(st, ch, cards, "t")));
-      out = st.seat === "Zeus" ? Math.max(...v) : Math.min(...v);
-    }
-    memo.set(key, out); return out;
+function value(st){
+  const key=[st.seat,e.METERS.map(m=>st.meters[m]).join(","),
+    st.queue.Zeus.join(",")+"/"+st.queue.Hades.join(","),
+    st.armed.Zeus+st.armed.Hades,st.score.Zeus+","+st.score.Hades,
+    st.over?st.over.kind+":"+st.over.loser:"-"].join("|");
+  if(MEMO.has(key))return MEMO.get(key);
+  let out;
+  if(st.over){
+    out = st.over.kind==="ruin"
+      ? (st.over.loser==="Zeus"? -1000+st.score.Zeus-st.score.Hades : 1000+st.score.Zeus-st.score.Hades)
+      : st.score.Zeus-st.score.Hades;
+  } else {
+    const v=["left","right"].map(c=>value(e.move(st,c,cards,"t")));
+    out = st.seat==="Zeus"?Math.max(...v):Math.min(...v);
   }
-  const rows = [];
-  for (let i = 1; i <= 40; i++) {
-    memo.clear();
-    let cur = e.init(i * 7919, cards, "Zeus", { band });
-    while (!cur.over) {
-      const a = ["left", "right"].map(ch => [ch, e.move(cur, ch, cards, "t")]);
-      const vs = a.map(x => value(x[1]));
-      const later = vs[1] >= vs[0]; // Zeus max / Hades min: right ties the value either way
-      const pick = walk === "R" ? (cur.seat === "Zeus" ? (vs[1] >= vs[0] ? 1 : 0) : (vs[1] <= vs[0] ? 1 : 0))
-                                : (cur.seat === "Zeus" ? (vs[1] > vs[0] ? 1 : 0) : (vs[1] < vs[0] ? 1 : 0));
-      cur = a[pick][1];
-    }
-    rows.push({ d: sum(cur, "Hades") - sum(cur, "Zeus"), kind: cur.over.kind });
+  MEMO.set(key,out);return out;
+}
+
+// tie: which branch wins when two moves value equal. ">=" walks right, ">" walks left.
+function play(seed,band,first,tie){
+  MEMO.clear();
+  let s=e.init(seed*7919,cards,first,{band});
+  value(s);
+  while(!s.over){
+    const a=["left","right"].map(c=>[c,e.move(s,c,cards,"t")]);
+    const rgt=tie===">=";
+    const pick=s.seat==="Zeus"
+      ? (rgt?a.reduce((x,y)=>value(y[1])>=value(x[1])?y:x):a.reduce((x,y)=>value(y[1])>value(x[1])?y:x))
+      : (rgt?a.reduce((x,y)=>value(y[1])<=value(x[1])?y:x):a.reduce((x,y)=>value(y[1])<value(x[1])?y:x));
+    s=pick[1];
   }
-  const z = rows.filter(r => r.d > 0).length, h = rows.filter(r => r.d < 0).length;
-  const mean = (rows.reduce((t, r) => t + r.d, 0) / rows.length).toFixed(2);
-  const kinds = {}; rows.forEach(r => kinds[r.kind] = (kinds[r.kind] || 0) + 1);
-  return { mean, hw: h + "/" + rows.length, kinds };
+  return {m:own(s,"Hades")-own(s,"Zeus"), drawn:s.over.kind==="cards"&&s.score.Zeus===s.score.Hades&&s.score.Hades===0,
+    final:s.over.kind==="cards"?s.score.Hades+":"+s.score.Zeus:s.over.kind};
 }
-for (const band of [6, 7, 8]) for (const price of ["base", "d", "1000+d"]) for (const walk of ["R", "L"]) {
-  const r = solve(band, price, walk);
-  console.log("band " + band + "  price " + price.padEnd(6) + "  walk " + walk + "  mean own diff " + r.mean + "  Hades ahead " + r.hw + "  ends " + JSON.stringify(r.kinds));
+
+function sweep(band,first,tie){
+  const rows=[];
+  for(let seed=1;seed<=40;seed++) rows.push(play(seed,band,first,tie));
+  return rows;
 }
+const mean=a=>(a.reduce((x,y)=>x+y,0)/a.length);
+const fmt=r=>{
+  const m=r.map(x=>x.m);
+  return `mean ${mean(m).toFixed(2)}  Hades ahead ${m.filter(x=>x>0).length}  Zeus ahead ${m.filter(x=>x<0).length}  level ${m.filter(x=>x===0).length}`;
+};
+
+console.log("Own-meter margin at the final node, 40 seeds, score-only value, first=Zeus");
+const right={},left={};
+for(const band of [6,7,8]){
+  right[band]=sweep(band,"Zeus",">=");
+  left[band]=sweep(band,"Zeus",">");
+  console.log(`  band ${band}: ties->right ${fmt(right[band])}`);
+}
+
+console.log("\nControl that could fail: on an exact tie, walk the other branch.");
+for(const band of [6,7,8]){
+  console.log(`  band ${band}: ties->left  ${fmt(left[band])}`);
+}
+for(const band of [6,7,8]){
+  const a=mean(right[band].map(x=>x.m)), b=mean(left[band].map(x=>x.m));
+  console.log(`  band ${band}: sign flipped by the branch order: ${Math.sign(a)!==Math.sign(b)}`);
+}
+
+console.log("\nThe same openings, only the ones the shipped rule draws (cards 0-0):");
+for(const band of [6,7,8]){
+  const rows=right[band], d=rows.filter(r=>r.drawn);
+  console.log(`  band ${band}: ${d.length} draws, ${fmt(d)}   (all 40: ${fmt(rows)})`);
+}
+
+const flipped=(a,b)=>Math.sign(mean(a.map(x=>x.m)))!==Math.sign(mean(b.map(x=>x.m)));
+// The finals the two orders reach. If the operator were moving the outcomes, these would differ.
+const hist=rows=>{const h={};for(const r of rows)h[r.final]=(h[r.final]||0)+1;return JSON.stringify(h);};
+console.log("\nSame 40 openings, finals reached under each operator:");
+for(const band of [6,7,8]){
+  console.log(`  band ${band}: ties->right ${hist(right[band])}`);
+  console.log(`  band ${band}: ties->left  ${hist(left[band])}`);
+  console.log(`  band ${band}: same finals under both operators: ${hist(right[band])===hist(left[band])}`);
+}
+
+console.log("\nControl: flip the first seat, under both operators.");
+for(const tie of [">=",">"]){
+  const lbl=tie===">="?"ties->right":"ties->left ";
+  for(const band of [6,8]){
+    const a=sweep(band,"Zeus",tie), b=sweep(band,"Hades",tie);
+    console.log(`  band ${band} ${lbl} first=Zeus:  ${fmt(a)}`);
+    console.log(`  band ${band} ${lbl} first=Hades: ${fmt(b)}`);
+    console.log(`  band ${band} ${lbl} sign flipped by the seat: ${flipped(a,b)}`);
+  }
+}
+const combos=[];
+for(const tie of [">=",">"]) for(const first of ["Zeus","Hades"]) combos.push(Math.sign(mean(sweep(6,first,tie).map(x=>x.m))));
+console.log(`  band 6, four tie-order/seat combinations, Hades ahead in ${combos.filter(x=>x>0).length} of 4`);
